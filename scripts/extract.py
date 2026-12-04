@@ -352,6 +352,17 @@ def load_projects(ia: Path, wb_out: Path) -> list[dict]:
     return out
 
 
+def copy_images(ia: Path, wb_out: Path) -> list[str]:
+    dest = wb_out / "ia" / "images"
+    dest.mkdir(parents=True, exist_ok=True)
+    names = []
+    for p in sorted((ia / "data" / "images").glob("*")):
+        if p.suffix.lower() in (".jpg", ".jpeg", ".png"):
+            shutil.copy2(p, dest / p.name)
+            names.append(p.name)
+    return names
+
+
 def copy_posters(ia: Path, wb_out: Path) -> list[str]:
     dest = wb_out / "ia" / "posters"
     dest.mkdir(parents=True, exist_ok=True)
@@ -453,6 +464,7 @@ def main() -> int:
     flashcards = load_flashcards(ia, mp, chapters)
     projects = load_projects(ia, wb_out)
     posters = copy_posters(ia, wb_out)
+    images = copy_images(ia, wb_out)
     graph = notions_graph(chapters)
 
     formulaires = {
@@ -485,7 +497,7 @@ def main() -> int:
     dump(gen / "graph.json", graph)
     dump(gen / "formulaires.json", formulaires)
     dump(gen / "meta.json", {"iaPartTitles": IA_PART_TITLES, "mathsPartTitles": m_meta["partTitles"],
-                             "posters": posters, "commits": commits,
+                             "posters": posters, "images": images, "commits": commits,
                              "counts": {"chapters": sum(1 for c in chapters.values() if c["kind"] == "chapter"),
                                         "flashcards": len(flashcards), "glossary": len(glossary),
                                         "explorers": len(explorers),

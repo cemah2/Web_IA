@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "data": "python3 scripts/extract.py && python3 scripts/convert_cifar.py && python3 scripts/embeddings.py",
+    "data": "python3 scripts/extract.py && python3 scripts/convert_cifar.py && python3 scripts/embeddings.py && python3 scripts/precomputed.py",
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
