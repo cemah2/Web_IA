@@ -12,6 +12,7 @@ const total = gs.flatMap((g) => g.stops).reduce((s, x) => s + (x.hours ?? 0), 0)
     <h1>Le parcours</h1>
     <p class="lede">La règle des deux dépôts : la remise à niveau en maths (R0 à R9) pendant le chapitre 0A, puis, avant chaque chapitre <i>k</i> de workbookIA, les chapitres de maths qui portent son numéro. L'examen blanc de maths d'une partie se fait juste avant le checkpoint d'IA de la même partie.</p>
     <p class="muted">Environ {Math.round(total).toLocaleString('fr-FR')} heures de travail au total pour les deux cours en parcours complet, examens blancs et projets non compris. Coche les chapitres faits : ta progression reste dans ce navigateur.</p>
+    <p class="small muted">Cet ordre est l'ordre historique, celui du livre et de la table commune des deux dépôts. workbookIA conseille aussi un « ordre 2026 », identique jusqu'au checkpoint 5, qui fait ensuite passer les données et le transfer learning, puis la piste texte, avant le génératif et l'apprentissage par renforcement : <a href="https://github.com/cemah2/workbookIA/blob/main/docs/PARCOURS.md#ordre-2026" target="_blank" rel="noopener">le détail dans PARCOURS.md</a>.</p>
     <MetroLine />
     <div id="progress" class="progress" data-pagefind-ignore><div class="bar"><i></i></div><span></span></div>
     {gs.map((g) => (

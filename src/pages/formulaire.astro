@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import formulaires from '../data/generated/formulaires.json';
 import { md } from '../lib/md';
+import { meta, url } from '../lib/data';
 import LazyMath from '../components/LazyMath.astro';
 const f = formulaires as { ia: string; maths: string };
 // Drop the title line and the "Une partie de …" notes; demote nothing (h2 = part or chapter, h3 = chapter).
@@ -20,12 +21,20 @@ const htmlIa = md(clean(f.ia), { repo: 'ia', baseDir: 'annexes', lazyMath: true 
         <button type="button" data-t="ia" aria-pressed="false"><span class="dot ia"></span> workbookIA</button>
       </div>
     </div>
+    <details class="posters" data-pagefind-ignore>
+      <summary><b>Les posters des parties</b> (workbookIA) : une page A4 par partie, les formules clés et les schémas, à imprimer avant le checkpoint</summary>
+      <div class="gallery">
+        {(meta.posters as string[]).map((p) => <figure><img src={url(`wb/ia/posters/${p}`)} alt={`Poster de la ${p.replace('.svg', '').replace('_', ' ')}`} loading="lazy" data-zoom /><figcaption><a href={url(`wb/ia/posters/${p}`)} target="_blank" rel="noopener">{p.replace('.svg', '').replace('partie_', 'Partie ')}, en grand</a></figcaption></figure>)}
+      </div>
+    </details>
     <article class="formulaire" data-tab="maths"><Fragment set:html={htmlMaths} /></article>
     <article class="formulaire" data-tab="ia" hidden><Fragment set:html={htmlIa} /></article>
   </div>
   <LazyMath />
 </Base>
 <style>
+  .posters { margin: 1rem 0 1.5rem; border: 1px solid var(--rule); border-radius: 8px; padding: .8rem 1rem; }
+  .posters .gallery img { height: 16rem; }
   .ffilter { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin: 1.5rem 0; position: sticky; top: 3.6rem; background: var(--paper); padding: .6rem 0; z-index: 5; }
   .ffilter input { flex: 1 1 18rem; font: inherit; padding: .55rem .8rem; border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }
   .formulaire :global(h2) { border-top: 2px solid var(--margin); padding-top: .8rem; }

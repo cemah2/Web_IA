@@ -29,32 +29,36 @@ export default function Search({ base }: { base: string }) {
     if (!open && d.open) d.close();
   }, [open]);
 
-  async function load() {
-    if (pf.current) return pf.current;
-    try {
-      const path = `${base}pagefind/pagefind.js`;
-      pf.current = await import(/* @vite-ignore */ path);
-      await pf.current.options?.({ excerptLength: 22 });
-      return pf.current;
-    } catch { setState('missing'); return null; }
+  function load() {
+    // one shared promise: concurrent keystrokes wait for the same import
+    if (!pf.current) {
+      pf.current = (async () => {
+        try {
+          const mod = await import(/* @vite-ignore */ `${base}pagefind/pagefind.js`);
+          await mod.options?.({ excerptLength: 22 });
+          return mod;
+        } catch { setState('missing'); return null; }
+      })();
+    }
+    return pf.current;
   }
 
   useEffect(() => {
     let alive = true;
     if (!open || q.trim().length < 2) { setHits([]); return; }
     setState('loading');
-    (async () => {
+    const timer = setTimeout(async () => {
       const p = await load();
-      if (!p) return;
-      const r = await p.debouncedSearch(q, {}, 180);
+      if (!p || !alive) return;
+      const r = await p.search(q);
       if (!r || !alive) return;
       const data = await Promise.all(r.results.slice(0, 12).map((x: any) => x.data()));
       if (!alive) return;
       setHits(data.map((d: any) => ({ url: d.url, title: d.meta?.title ?? d.url, excerpt: d.excerpt })));
       setSel(0);
       setState('idle');
-    })();
-    return () => { alive = false; };
+    }, 160);
+    return () => { alive = false; clearTimeout(timer); };
   }, [q, open]);
 
   const go = (h?: Hit) => { if (h) window.location.href = h.url; };
