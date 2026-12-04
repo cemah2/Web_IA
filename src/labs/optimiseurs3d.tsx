@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { Html, Line } from '@react-three/drei';
-import { Scene, seq } from './three-common';
+import { Scene, seq, hasWebGL } from './three-common';
 import { Btn, Check, Controls, Readout, Select, Slider, Stage, fr, rng, usePalette, type Palette } from './ui';
 
 export type Surface = {
@@ -189,8 +189,69 @@ export function useRace(surfaceKey: string) {
   return { s, states, start, setStart: (w: [number, number]) => { setStart(w); reset(w); }, reset: () => reset(start) };
 }
 
+/** Flat version of the hero for browsers without WebGL: a heat map of the surface and the same race. */
+function OptimizerHero2D({ surf, setSurf }: { surf: string; setSurf: (k: string) => void }) {
+  const pal = usePalette();
+  const race = useRace(surf);
+  const s = race.s;
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const bg = useRef<{ key: string; img: HTMLCanvasElement } | null>(null);
+  useEffect(() => {
+    let raf = 0;
+    const r = rng(3).n;
+    const loop = () => {
+      const c = canvas.current;
+      if (c) {
+        for (const o of ['sgd', 'momentum', 'adam'] as OptName[]) step(o, race.states.current[o], s, { lr: s.lr, lrA: s.lrA, beta: 0.9, noise: 0 }, r);
+        const rect = c.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+        if (c.width !== Math.round(rect.width * dpr)) { c.width = Math.round(rect.width * dpr); c.height = Math.round(rect.height * dpr); }
+        const ctx = c.getContext('2d')!; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const W = rect.width, H = rect.height, [x0, x1, y0, y1] = s.dom;
+        const S = Math.min(W, H) * 0.9, ox = (W - S) / 2, oy = (H - S) / 2;
+        if (!bg.current || bg.current.key !== surf) {
+          const N = 140, img = document.createElement('canvas'); img.width = N; img.height = N;
+          const ictx = img.getContext('2d')!, data = ictx.createImageData(N, N);
+          const hs: number[] = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) hs.push(s.h(s.f(x0 + ((x1 - x0) * i) / N, y1 - ((y1 - y0) * j) / N)));
+          const mn = Math.min(...hs), mx = Math.max(...hs);
+          hs.forEach((h, k) => { const col = seq((h - mn) / (mx - mn || 1)); data.data[4 * k] = col.r * 255; data.data[4 * k + 1] = col.g * 255; data.data[4 * k + 2] = col.b * 255; data.data[4 * k + 3] = 235; });
+          ictx.putImageData(data, 0, 0); bg.current = { key: surf, img };
+        }
+        ctx.clearRect(0, 0, W, H);
+        ctx.imageSmoothingEnabled = true; ctx.drawImage(bg.current.img, ox, oy, S, S);
+        const X = (x: number) => ox + ((x - x0) / (x1 - x0)) * S, Y = (y: number) => oy + S - ((y - y0) / (y1 - y0)) * S;
+        for (const o of ['sgd', 'momentum', 'adam'] as OptName[]) {
+          const st = race.states.current[o], col = OPTS[o].color(pal);
+          ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath();
+          st.trail.forEach(([x, y], i) => (i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)))); ctx.stroke();
+          const [hx, hy] = st.w; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(hx), Y(hy), 6, 0, Math.PI * 2); ctx.fill();
+          ctx.font = '700 12px "Atkinson Hyperlegible Next", sans-serif'; ctx.fillText(OPTS[o].label, X(hx) + 8, Y(hy) - 8);
+        }
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [surf, pal]);
+  return (
+    <div style={{ position: 'absolute', inset: 0 }}>
+      <canvas ref={canvas} style={{ width: '100%', height: '100%', display: 'block', cursor: 'crosshair' }} aria-label="Carte de la surface et trajectoires des optimiseurs"
+        onClick={(e) => { const rc = e.currentTarget.getBoundingClientRect(); const S = Math.min(rc.width, rc.height) * 0.9, ox = (rc.width - S) / 2, oy = (rc.height - S) / 2; const [x0, x1, y0, y1] = s.dom; race.setStart([x0 + ((e.clientX - rc.left - ox) / S) * (x1 - x0), y1 - ((e.clientY - rc.top - oy) / S) * (y1 - y0)]); }} />
+      <div className="hero-switch">
+        {(['bosses', 'rosenbrock', 'himmelblau', 'selle'] as const).map((k) => <button key={k} aria-pressed={surf === k} onClick={() => setSurf(k)}>{SURFACES[k].name}</button>)}
+      </div>
+    </div>
+  );
+}
+
 /** Light version used as the hero of the home page. */
 export function OptimizerHero() {
+  const [webgl] = useState(hasWebGL);
+  const [surf2, setSurf2] = useState('bosses');
+  if (!webgl) return <OptimizerHero2D surf={surf2} setSurf={setSurf2} />;
+  return <OptimizerHero3D />;
+}
+
+function OptimizerHero3D() {
   const pal = usePalette();
   const [surf, setSurf] = useState('bosses');
   const race = useRace(surf);

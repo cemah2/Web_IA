@@ -240,6 +240,7 @@ dialog.zoom p { margin: 0; padding: .7rem 1rem; color: #1b2340; font-size: .9rem
 .seg button[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .lab-btn.primary { background: var(--orange); border-color: var(--orange); color: #fff; font-weight: 700; }
 .lab-btn:hover { border-color: var(--ink-3); color: var(--ink); }
+.lab-btn:disabled, .seg button:disabled, .btn:disabled { opacity: .45; cursor: not-allowed; }
 .lab-btn.primary:hover { color: #fff; filter: brightness(1.05); }
 .readout { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-s); padding: .55rem .7rem; font-variant-numeric: tabular-nums; font-size: .9rem; line-height: 1.5; }
 .readout b { color: var(--ink); }

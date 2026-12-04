@@ -29,11 +29,13 @@ export default function RAG() {
     try {
       const { pipeline, env } = await import('@huggingface/transformers');
       env.allowLocalModels = false;
-      const device = (navigator as any).gpu ? 'webgpu' : 'wasm';
-      pipe.current = await pipeline('feature-extraction', MODELS[key][0], {
-        device: device as any, dtype: device === 'webgpu' ? 'fp32' : 'q8',
+      let device: 'webgpu' | 'wasm' = 'wasm';
+      try { const gpu = (navigator as any).gpu; if (gpu && (await gpu.requestAdapter())) device = 'webgpu'; } catch { device = 'wasm'; }
+      const make = (dev: 'webgpu' | 'wasm') => pipeline('feature-extraction', MODELS[key][0], {
+        device: dev as any, dtype: dev === 'webgpu' ? 'fp32' : 'q8',
         progress_callback: (p: any) => { if (p.status === 'progress' && p.total) setProgress(p.loaded / p.total); },
       } as any);
+      try { pipe.current = await make(device); } catch (e) { if (device === 'wasm') throw e; device = 'wasm'; pipe.current = await make('wasm'); }
       setStatus(`Encodage des ${docs.length} paragraphes (${device === 'webgpu' ? 'WebGPU' : 'WebAssembly'})…`);
       const out: Float32Array[] = [];
       for (let i = 0; i < docs.length; i += 16) {

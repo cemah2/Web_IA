@@ -1,13 +1,34 @@
 import { Canvas } from '@react-three/fiber';
 import { Html, Line, OrbitControls } from '@react-three/drei';
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import * as THREE from 'three';
 import type { Palette } from './ui';
+
+let webglCache: boolean | null = null;
+export function hasWebGL() {
+  if (webglCache !== null) return webglCache;
+  try { const c = document.createElement('canvas'); webglCache = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { webglCache = false; }
+  return webglCache;
+}
+
+export function NoWebGL({ transparent = false }: { transparent?: boolean }) {
+  if (transparent) return null;
+  return (
+    <div className="lab-loading" style={{ position: 'absolute', inset: 0, minHeight: 0, padding: '1rem' }}>
+      <div style={{ maxWidth: '42ch', textAlign: 'center' }}>
+        <p><b>La vue 3D a besoin de WebGL.</b></p>
+        <p className="small">Ton navigateur ne le fournit pas (accélération matérielle désactivée ?). Les réglages et les valeurs à côté fonctionnent quand même.</p>
+      </div>
+    </div>
+  );
+}
 
 export function Scene({ children, camera = [4.2, 3.4, 4.6], target = [0, 0, 0], fov = 42, pal, controls = true, onPointerMissed, frameloop = 'always', autoRotate = false, zUp = true, transparent = false, zoom = true }: {
   children: ReactNode; camera?: [number, number, number]; target?: [number, number, number]; fov?: number; pal: Palette;
   controls?: boolean; onPointerMissed?: () => void; frameloop?: 'always' | 'demand'; autoRotate?: boolean; zUp?: boolean; transparent?: boolean; zoom?: boolean;
 }) {
+  const [ok] = useState(hasWebGL);
+  if (!ok) return <NoWebGL transparent={transparent} />;
   return (
     <Canvas
       dpr={[1, 2]}
