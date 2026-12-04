@@ -1,0 +1,47 @@
+# Atlas : workbookIA et workbookMaths, à manipuler
+
+Site : **https://cemah2.github.io/Web_IA/**
+
+Une vitrine interactive pour deux cours en français, à faire seul :
+[workbookIA](https://github.com/cemah2/workbookIA) (machine learning et deep learning) et
+[workbookMaths](https://github.com/cemah2/workbookMaths) (les maths qui vont avec).
+
+- **91 pages de chapitre** générées depuis les dépôts : l'essentiel en dix lignes, les images mentales, les figures et
+  animations, les prérequis, les notions, et un lien vers la fiche complète.
+- **Un parcours unique** : avant chaque chapitre d'IA, les chapitres de maths qui le préparent.
+- **Des labs** : simulations 3D et modèles qui apprennent en direct dans le navigateur.
+- **Les 40 explorateurs** de workbookMaths, ouverts directement.
+- **Une carte 3D** des chapitres et de leurs prérequis.
+- **Glossaire, formulaire, flashcards** (répétition espacée FSRS), recherche plein texte.
+
+Les solutions des exercices ne sont pas publiées.
+
+## Comment c'est construit
+
+Les deux workbooks sont des sous-modules git (`workbooks/`), utilisés en lecture seule. La construction :
+
+```bash
+git submodule update --init --remote --depth 1   # dernière version des workbooks
+pip install numpy
+npm ci
+npm run data      # scripts/extract.py, convert_cifar.py, embeddings.py → src/data/generated, public/wb, public/data
+npm run dev       # http://localhost:4321/Web_IA/
+npx astro build && npx pagefind --site dist
+```
+
+Le workflow `.github/workflows/deploy.yml` reconstruit et publie le site sur GitHub Pages à chaque push et chaque nuit,
+pour suivre les mises à jour des workbooks.
+
+| Dossier | Contenu |
+|---|---|
+| `scripts/` | extraction des données (syllabus, fiches, glossaires, formulaires, flashcards, figures), conversion du modèle CIFAR-10, embeddings |
+| `src/pages/` | les pages (Astro) |
+| `src/labs/` | les labs (React, Three.js) et leur catalogue `registry.ts` |
+| `src/components/` | recherche, flashcards, carte des notions, ligne du parcours |
+| `src/styles/global.css` | le design system (palette des workbooks, réglure Séyès, marge rouge) |
+
+## Ajouter un lab
+
+1. Écrire le composant dans `src/labs/<nom>.tsx` (export par défaut).
+2. L'ajouter à `src/labs/loaders.ts`.
+3. Décrire le lab dans `src/labs/registry.ts` : thème, chapitres liés, prédiction 🔮, liste « À observer », explication.

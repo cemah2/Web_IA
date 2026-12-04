@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import MetroLine from '../components/MetroLine.astro';
+import { groups } from '../lib/parcours';
+import { fmtHours } from '../lib/data';
+import { labsFor } from '../labs/registry';
+const gs = groups();
+const total = gs.flatMap((g) => g.stops).reduce((s, x) => s + (x.hours ?? 0), 0);
+---
+<Base title="Parcours" section="parcours" description="L'ordre de travail commun de workbookMaths et workbookIA : avant chaque chapitre d'IA, les chapitres de maths qui le préparent.">
+  <div class="wrap page">
+    <h1>Le parcours</h1>
+    <p class="lede">La règle des deux dépôts : la remise à niveau en maths (R0 à R9) pendant le chapitre 0A, puis, avant chaque chapitre <i>k</i> de workbookIA, les chapitres de maths qui portent son numéro. L'examen blanc de maths d'une partie se fait juste avant le checkpoint d'IA de la même partie.</p>
+    <p class="muted">Environ {Math.round(total).toLocaleString('fr-FR')} heures de travail au total pour les deux cours en parcours complet, examens blancs et projets non compris. Coche les chapitres faits : ta progression reste dans ce navigateur.</p>
+    <MetroLine />
+    <div id="progress" class="progress" data-pagefind-ignore><div class="bar"><i></i></div><span></span></div>
+    {gs.map((g) => (
+      <section class="cahier part-block">
+        <div class="marge"><div class="sticky"><div class="big-id">{g.part === 'fin' ? '★' : g.part}</div><p>{g.name}</p><p class="small num">{fmtHours(g.stops.reduce((s, x) => s + (x.hours ?? 0), 0))}</p></div></div>
+        <ol class="steps corps">
+          {g.stops.map((s) => (
+            <li class={`${s.repo} ${s.kind}`}>
+              {s.kind === 'chapter' && <input type="checkbox" class="done" data-key={`${s.repo}-${s.id.toLowerCase()}`} aria-label={`${s.id} fait`} />}
+              <a href={s.href} target={s.kind === 'chapter' ? undefined : '_blank'}>
+                <span class="sid"><span class={`dot ${s.repo}`}></span>{s.id}</span>
+                <span class="stitle">{s.title}{s.kind !== 'chapter' && <span class="muted small"> (sur GitHub)</span>}</span>
+                <span class="smeta">{s.ch && labsFor(s.ch.key).length > 0 && <span class="lab">{labsFor(s.ch.key).length} lab</span>} <span class="num">{fmtHours(s.hours)}</span></span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+</Base>
+<style>
+  .part-block { margin-top: 2.5rem; }
+  .steps { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
+  .steps li { display: flex; align-items: center; gap: .6rem; border-bottom: 1px solid var(--rule); margin: 0; padding-left: .3rem; }
+  .steps li.maths { background: linear-gradient(90deg, color-mix(in srgb, var(--maths) 7%, transparent), transparent 40%); }
+  .steps li.checkpoint, .steps li.special { background: var(--paper-2); }
+  .steps a { flex: 1; display: grid; grid-template-columns: 5rem minmax(0, 1fr) auto; gap: .8rem; padding: .55rem .3rem; text-decoration: none; color: var(--ink); align-items: baseline; }
+  .steps a:hover .stitle { text-decoration: underline; }
+  .sid { font-weight: 700; display: inline-flex; gap: .35rem; align-items: center; }
+  .smeta { font-size: .85rem; color: var(--ink-3); white-space: nowrap; }
+  .smeta .lab { color: var(--orange); font-weight: 700; margin-right: .5rem; }
+  .done { accent-color: var(--aqua); width: 1.05rem; height: 1.05rem; }
+  li:has(.done:checked) .stitle { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--aqua); }
+  .progress { display: flex; align-items: center; gap: 1rem; margin: 1rem 0 0; }
+  .progress .bar { flex: 1; height: 8px; background: var(--paper-3); border-radius: 4px; overflow: hidden; }
+  .progress .bar i { display: block; height: 100%; width: 0; background: var(--aqua); }
+  .progress span { font-size: .9rem; color: var(--ink-2); }
+</style>
+<script>
+  const KEY = 'atlas-done';
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+  const boxes = [...document.querySelectorAll<HTMLInputElement>('input.done')];
+  const update = () => {
+    const d = read();
+    const n = boxes.filter((b) => d[b.dataset.key!]).length;
+    (document.querySelector('#progress .bar i') as HTMLElement).style.width = `${(100 * n) / boxes.length}%`;
+    (document.querySelector('#progress span') as HTMLElement).textContent = `${n} chapitres faits sur ${boxes.length}`;
+  };
+  const d0 = read();
+  boxes.forEach((b) => {
+    b.checked = !!d0[b.dataset.key!];
+    b.addEventListener('change', () => { const d = read(); d[b.dataset.key!] = b.checked; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} update(); });
+  });
+  update();
+</script>

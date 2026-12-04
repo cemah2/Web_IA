@@ -1,0 +1,106 @@
+---
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+import Search from '../components/Search.tsx';
+import { url, meta } from '../lib/data';
+
+interface Props { title: string; description?: string; section?: string; wide?: boolean; noindex?: boolean }
+const { title, description = 'Les maths et le machine learning des deux workbooks, à manipuler : 91 chapitres résumés, des labs 3D et des simulations interactives.', section = '', noindex = false } = Astro.props;
+const nav = [
+  ['parcours', 'Parcours'],
+  ['chapitres', 'Chapitres'],
+  ['labs', 'Labs'],
+  ['explorateurs', 'Explorateurs'],
+  ['carte', 'Carte des notions'],
+  ['glossaire', 'Glossaire'],
+  ['formulaire', 'Formulaire'],
+  ['revision', 'Flashcards'],
+  ['projets', 'Projets'],
+];
+const fullTitle = title === 'Accueil' ? 'Atlas · workbookIA et workbookMaths' : `${title} · Atlas des workbooks`;
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+  <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f1530" media="(prefers-color-scheme: dark)" />
+  {noindex && <meta name="robots" content="noindex" />}
+  <script is:inline>
+    (() => {
+      try {
+        const t = localStorage.getItem('atlas-theme');
+        const dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch { document.documentElement.dataset.theme = 'light'; }
+    })();
+  </script>
+</head>
+<body>
+  <a href="#contenu" class="sr-only">Aller au contenu</a>
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href={url('/')} aria-label="Atlas, accueil">
+        <span class="two" aria-hidden="true"><i></i><i></i></span><b>Atlas</b>
+      </a>
+      <button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+      <nav class="nav" id="nav" aria-label="Navigation principale">
+        {nav.map(([href, label]) => (
+          <a href={url(href + '/')} aria-current={section === href ? 'page' : undefined}>{label}</a>
+        ))}
+      </nav>
+      <div class="tools">
+        <Search client:idle base={url('')} />
+        <button class="icon-btn" id="theme-btn" aria-label="Changer de thème" title="Thème clair ou sombre">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1.5v11a5.5 5.5 0 0 1 0-11Z" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="contenu" data-pagefind-body={noindex ? undefined : ''}>
+    <slot />
+  </main>
+  <footer class="site-footer" data-pagefind-ignore>
+    <div class="wrap cols">
+      <div>
+        <p><b>Atlas</b> rassemble deux cours en français, à faire seul : <a href="https://github.com/cemah2/workbookIA" target="_blank" rel="noopener">workbookIA</a> (machine learning et deep learning) et <a href="https://github.com/cemah2/workbookMaths" target="_blank" rel="noopener">workbookMaths</a> (les maths qui vont avec).</p>
+        <p class="small muted">Les pages sont générées depuis les dépôts : workbookIA {meta.commits?.ia}, workbookMaths {meta.commits?.maths}. Le cours complet, les exercices et les notebooks sont sur GitHub ; ce site résume et fait manipuler.</p>
+      </div>
+      <div class="small">
+        <p><a href={url('a-propos/')}>À propos et crédits</a></p>
+        <p><a href="https://github.com/cemah2/Web_IA" target="_blank" rel="noopener">Code du site</a></p>
+      </div>
+    </div>
+  </footer>
+  <dialog class="zoom" id="zoom"><img alt="" /><p></p></dialog>
+  <script is:inline>
+    (() => {
+      const btn = document.getElementById('theme-btn');
+      btn?.addEventListener('click', () => {
+        const d = document.documentElement;
+        const next = d.dataset.theme === 'dark' ? 'light' : 'dark';
+        d.dataset.theme = next;
+        try { localStorage.setItem('atlas-theme', next); } catch {}
+        window.dispatchEvent(new CustomEvent('atlas-theme', { detail: next }));
+      });
+      const mb = document.getElementById('menu-btn');
+      const nav = document.getElementById('nav');
+      mb?.addEventListener('click', () => { const o = nav.classList.toggle('open'); mb.setAttribute('aria-expanded', String(o)); });
+      const dlg = document.getElementById('zoom');
+      document.addEventListener('click', (e) => {
+        const img = e.target.closest && e.target.closest('[data-zoom]');
+        if (!img || !dlg) return;
+        dlg.querySelector('img').src = img.getAttribute('src');
+        dlg.querySelector('img').alt = img.getAttribute('alt') || '';
+        dlg.querySelector('p').textContent = img.getAttribute('alt') || '';
+        dlg.showModal();
+      });
+      dlg?.addEventListener('click', () => dlg.close());
+    })();
+  </script>
+</body>
+</html>

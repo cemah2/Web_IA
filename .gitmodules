@@ -1,0 +1,8 @@
+[submodule "workbooks/workbookIA"]
+	path = workbooks/workbookIA
+	url = https://github.com/cemah2/workbookIA.git
+	shallow = true
+[submodule "workbooks/workbookMaths"]
+	path = workbooks/workbookMaths
+	url = https://github.com/cemah2/workbookMaths.git
+	shallow = true

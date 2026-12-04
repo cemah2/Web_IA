@@ -1,0 +1,171 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { chapters, byKey, chapterUrl, figUrl, fmtHours, neighbours, repoName, resolveRef, usedBy, url, explorers, EX_TYPES, type Chapter } from '../../../lib/data';
+import { md, mdi } from '../../../lib/md';
+import { labsFor } from '../../../labs/registry';
+
+export function getStaticPaths() {
+  return chapters.filter((c) => c.kind === 'chapter').map((c) => ({ params: { repo: c.repo, slug: c.slug }, props: { key: c.key } }));
+}
+const c = byKey.get(Astro.props.key) as Chapter;
+const opts = { repo: c.repo, baseDir: c.dir };
+const { prev, next } = neighbours(c);
+const reqs = c.requires.map((r) => ({ ...r, ch: resolveRef(r.from, c.repo) }));
+const later = usedBy(c);
+const prepares = c.prepares ? byKey.get(`ia-${c.prepares.toLowerCase()}`) : undefined;
+const before = (c.mathsBefore ?? []).map((k) => byKey.get(k)!).filter(Boolean);
+const figs = c.figures.filter((f) => !f.map);
+const map = c.figures.find((f) => f.map);
+const anims = figs.filter((f) => f.anim);
+const stills = figs.filter((f) => !f.anim);
+const labs = labsFor(c.key);
+const exps = (c.explorers ?? []).map((n) => explorers.find((e) => e.name === n)!).filter(Boolean);
+const types = Object.entries(c.exercises.types).sort((a, b) => b[1] - a[1]);
+const label = c.repo === 'ia' ? (/^\d/.test(c.id) ? `Chapitre ${c.id}` : `Chapitre ${c.id}`) : c.id;
+---
+<Base title={`${c.id} · ${c.title}`} section="chapitres" description={c.summary.slice(0, 180)}>
+  <div class="wrap page">
+    <div class="cahier">
+      <aside class="marge" data-pagefind-ignore>
+        <div class="sticky">
+          <div class="big-id" style={`color: var(--${c.repo})`}>{c.id}</div>
+          <dl style="margin-top:1rem">
+            <div><dt>Cours</dt><dd><span class={`dot ${c.repo}`}></span> {repoName(c.repo)}</dd></div>
+            <div><dt>Partie</dt><dd>{c.part} · {c.partTitle}</dd></div>
+            {c.hours && <div><dt>Temps de travail</dt><dd class="num">{fmtHours(c.hours)}</dd></div>}
+            <div><dt>Exercices</dt><dd class="num">{c.exercises.total} · {c.flashcards} flashcards</dd></div>
+            {c.repo === 'ia' && c.book?.chapter && <div><dt>Livre de Glassner</dt><dd>vol. {c.book.volume}, ch. {c.book.chapter}{c.book.pages ? `, p. ${c.book.pages}` : ''}</dd></div>}
+            {c.repo === 'maths' && c.mml && c.mml.length > 0 && <div><dt>Livre MML</dt><dd>{c.mml.join(', ')}</dd></div>}
+            {prepares && <div><dt>Prépare</dt><dd><a href={chapterUrl(prepares)}>ch. {prepares.id} · {prepares.title}</a></dd></div>}
+            {before.length > 0 && <div><dt>Les maths à faire avant</dt><dd>{before.map((b, i) => <><a href={chapterUrl(b)}>{b.id}</a>{i < before.length - 1 ? ', ' : ''}</>)}</dd></div>}
+          </dl>
+          <div class="btn-row" style="flex-direction:column;align-items:stretch">
+            <a class="btn btn-primary" href={c.github} target="_blank" rel="noopener">Lire la fiche complète sur GitHub</a>
+            {c.colab && <a class="btn btn-ghost" href={c.colab} target="_blank" rel="noopener">Ouvrir le notebook dans Colab</a>}
+            <a class="btn btn-ghost" href={c.githubDir} target="_blank" rel="noopener">Le dossier du chapitre</a>
+          </div>
+        </div>
+      </aside>
+
+      <article class="corps">
+        <p class="muted small" style="margin:0 0 .4rem"><span class={`dot ${c.repo}`}></span> {repoName(c.repo)}, {label}</p>
+        <h1>{c.title}</h1>
+        {c.skills ? <p class="lede" set:html={mdi(c.skills, opts)} /> : <p class="lede" set:html={mdi(c.summary, opts)} />}
+
+        {(labs.length > 0 || exps.length > 0) && (
+          <section data-pagefind-ignore>
+            <h2>À manipuler</h2>
+            <ul class="list-rows">
+              {labs.map((l) => (
+                <li><a class="row" href={url(`labs/${l.slug}/`)}><span class="rid" style="color:var(--orange)">Lab</span><span><span class="rtitle">{l.title}</span><span class="rsub">{l.summary}</span></span><span class="rmeta">{l.tech}</span></a></li>
+              ))}
+              {exps.map((e) => (
+                <li><a class="row" href={url(`explorateurs/${e.name}/`)}><span class="rid" style="color:var(--maths)">Expl.</span><span><span class="rtitle">{e.title}</span><span class="rsub" set:html={mdi(e.what)} /></span><span class="rmeta">2D</span></a></li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section class="essentiel prose">
+          <h2>L'essentiel en 10 lignes</h2>
+          <Fragment set:html={md(c.essentiel, opts)} />
+        </section>
+
+        {c.mental.length > 0 && (
+          <section class="prose">
+            <h2>Images mentales</h2>
+            {c.mental.map((m) => <p class="mental" set:html={mdi(m, opts)} />)}
+          </section>
+        )}
+
+        {(anims.length > 0 || stills.length > 0) && (
+          <section>
+            <h2>Figures et animations de la fiche</h2>
+            <p class="muted small">Clique sur une image pour l'agrandir. Les animations sont les GIF du dépôt.</p>
+            <div class="gallery">
+              {[...anims, ...stills].map((f) => (
+                <figure>
+                  <img src={figUrl(c, f)} alt={f.alt} loading="lazy" decoding="async" data-zoom />
+                  <figcaption>{f.anim && <span class="anim-badge">Animation. </span>}{f.alt}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section class="prose">
+          <h2>De quoi parle le chapitre</h2>
+          <p set:html={mdi(c.summary, opts)} />
+          <h3>Plan de la fiche</h3>
+          <ol>{c.plan.map((p) => <li set:html={mdi(p, opts)} />)}</ol>
+          <h3>Objectifs</h3>
+          <ul>{c.objectives.map((o) => <li set:html={mdi(o, opts)} />)}</ul>
+        </section>
+
+        {c.formulas.length > 0 && (
+          <section class="prose">
+            <h2>Formules clés</h2>
+            <ul class="formulas">{c.formulas.map((f) => <li set:html={mdi(f, opts)} />)}</ul>
+          </section>
+        )}
+
+        {map && (
+          <section>
+            <h2>Carte du chapitre</h2>
+            <p class="muted small">{map.alt}</p>
+            <img src={figUrl(c, map)} alt={map.alt} loading="lazy" style="width:100%;background:#fff;border:1px solid var(--rule);border-radius:8px" data-zoom />
+          </section>
+        )}
+
+        <section class="prose">
+          <h2>Ce qu'il faut savoir avant</h2>
+          {reqs.length === 0 ? <p class="muted">Rien : c'est un point de départ.</p> : (
+            <ul>{reqs.map((r) => <li><span set:html={mdi(r.notion, opts)} /> {r.ch ? <a class={`tag ${r.ch.repo}`} href={chapterUrl(r.ch)}><span class={`dot ${r.ch.repo}`}></span>{r.ch.id}</a> : <span class="tag">{r.from}</span>}</li>)}</ul>
+          )}
+          {later.length > 0 && (<>
+            <h3>Où ça resservira</h3>
+            <div class="tags">{later.map((d) => <a class={`tag ${d.repo}`} href={chapterUrl(d)}><span class={`dot ${d.repo}`}></span>{d.id} · {d.title}</a>)}</div>
+          </>)}
+        </section>
+
+        <section class="prose">
+          <h2>Notions enseignées</h2>
+          <div class="tags">{c.teaches.map((t) => <span class="tag" set:html={mdi(t, opts)} />)}</div>
+          {c.concepts.length > 0 && (<details style="margin-top:1rem"><summary>Tous les concepts du chapitre ({c.concepts.length})</summary><ul>{c.concepts.map((t) => <li set:html={mdi(t, opts)} />)}</ul></details>)}
+        </section>
+
+        {c.pieges && (
+          <section class="prose">
+            <h2>Les pièges classiques</h2>
+            <Fragment set:html={md(c.pieges, opts)} />
+          </section>
+        )}
+
+        <section class="prose" data-pagefind-ignore>
+          <h2>Le travail du chapitre</h2>
+          <p>{c.exercises.total} exercices, environ {Math.round(c.exercises.minutes / 60)} h, et {c.flashcards} flashcards. Les énoncés, les indices et les notebooks sont dans le dépôt ; les solutions n'apparaissent pas ici.</p>
+          <div class="tags">{types.map(([t, n]) => <span class="tag">{t} {EX_TYPES[t] ?? ''} <b class="num">{n}</b></span>)}</div>
+          {c.library.length > 0 && (<>
+            <h3>Ta librairie {c.libraryName}</h3>
+            <ul>{c.library.map((l) => <li><code>{l.file}</code>{l.functions.length > 0 && <> : {l.functions.filter(Boolean).map((f, i) => <><code>{f}</code>{i < l.functions.length - 1 ? ' ' : ''}</>)}</>}</li>)}</ul>
+          </>)}
+          {c.interview && c.interview.length > 0 && (<><h3>Questions d'entretien</h3><ul>{c.interview.map((t) => <li>{t}</li>)}</ul></>)}
+          {c.papers && c.papers.length > 0 && (<><h3>Articles cités</h3><ul>{c.papers.map((p) => <li><i>{p.title}</i>, {p.authors} ({p.year})</li>)}</ul></>)}
+        </section>
+
+        <nav class="pager" aria-label="Chapitres voisins dans le parcours" data-pagefind-ignore>
+          {prev ? <a href={chapterUrl(prev)}><small>Avant, dans le parcours</small><span><span class={`dot ${prev.repo}`}></span> {prev.id} · {prev.title}</span></a> : <span />}
+          {next ? <a href={chapterUrl(next)} style="text-align:right"><small>Ensuite</small><span><span class={`dot ${next.repo}`}></span> {next.id} · {next.title}</span></a> : <span />}
+        </nav>
+      </article>
+    </div>
+  </div>
+</Base>
+<style>
+  .formulas li { margin: .5rem 0; }
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 3rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+  .pager a { text-decoration: none; color: var(--ink); padding: .6rem .7rem; border-radius: 8px; }
+  .pager a:hover { background: var(--paper-2); }
+  .pager small { display: block; color: var(--ink-3); }
+  .pager span { font-weight: 600; }
+</style>

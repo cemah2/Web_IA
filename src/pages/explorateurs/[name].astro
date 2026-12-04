@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import { explorers, byKey, chapterUrl, url } from '../../lib/data';
+import { mdi } from '../../lib/md';
+export function getStaticPaths() { return explorers.map((e) => ({ params: { name: e.name } })); }
+const e = explorers.find((x) => x.name === Astro.params.name)!;
+const src = url(`wb/maths/visuels/${e.name}.html`);
+const i = explorers.indexOf(e);
+const prev = explorers[i - 1], next = explorers[i + 1];
+---
+<Base title={e.title} section="explorateurs" description={e.what}>
+  <div class="wrap page">
+    <p class="muted small" style="margin:0 0 .4rem"><a href={url('explorateurs/')}>Explorateurs</a> de workbookMaths</p>
+    <h1 style="font-size:clamp(1.8rem,3.6vw,2.6rem)">{e.title}</h1>
+    <p class="lede" set:html={mdi(e.what)} />
+    <div class="tags" style="margin:.8rem 0 1.2rem">
+      {e.chapters.map((k) => { const c = byKey.get(k); return c ? <a class={`tag ${c.repo}`} href={chapterUrl(c)}><span class={`dot ${c.repo}`}></span>{c.id} · {c.title}</a> : null; })}
+      <a class="tag" href={src} target="_blank" rel="noopener">Ouvrir en plein écran</a>
+    </div>
+    <iframe src={src} title={e.title} loading="lazy" class="explorer"></iframe>
+    <nav class="ex-nav" data-pagefind-ignore>
+      {prev ? <a href={url(`explorateurs/${prev.name}/`)}>Précédent : {prev.title}</a> : <span />}
+      {next ? <a href={url(`explorateurs/${next.name}/`)}>Suivant : {next.title}</a> : <span />}
+    </nav>
+  </div>
+</Base>
+<style>
+  .explorer { width: 100%; height: 88vh; min-height: 40rem; border: 1px solid var(--rule); border-radius: 8px; background: #fcfcfb; }
+  .ex-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.2rem; font-size: .95rem; }
+</style>

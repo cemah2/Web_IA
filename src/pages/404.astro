@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/data';
+---
+<Base title="Page introuvable" noindex>
+  <div class="wrap page prose">
+    <h1>Cette page n'existe pas.</h1>
+    <p class="lede">Le lien est peut-être ancien. Cherche la notion avec <kbd>⌘K</kbd>, ou repars d'une de ces pages.</p>
+    <div class="btn-row"><a class="btn btn-primary" href={url('/')}>Accueil</a><a class="btn btn-ghost" href={url('chapitres/')}>Chapitres</a><a class="btn btn-ghost" href={url('labs/')}>Labs</a></div>
+  </div>
+</Base>

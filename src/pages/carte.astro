@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import NotionMap from '../components/NotionMap.tsx';
+import graph from '../data/generated/graph.json';
+import { byKey, chapterUrl } from '../lib/data';
+const nodes = (graph as any).nodes.map((n: any) => { const c = byKey.get(n.id)!; return { ...n, rank: c?.rank ?? 0, href: chapterUrl(c), title: c.title }; });
+const links = (graph as any).links;
+---
+<Base title="Carte des notions" section="carte" description="Les 91 chapitres des deux workbooks et leurs prérequis, dans une carte 3D à explorer.">
+  <div class="wrap page">
+    <h1>Carte des notions</h1>
+    <p class="lede">Les {nodes.length} chapitres et les {links.length} liens de prérequis qui les relient. Choisis un chapitre pour voir tout ce qu'il demande, en remontant la chaîne, ou tout ce qui s'appuie sur lui.</p>
+    <NotionMap client:only="react" nodes={nodes} links={links} />
+  </div>
+</Base>

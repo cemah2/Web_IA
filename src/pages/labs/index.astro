@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import { labs, THEMES, type Theme } from '../../labs/registry';
+import { byKey, url, explorers } from '../../lib/data';
+const themes = Object.keys(THEMES) as Theme[];
+const used = themes.filter((t) => labs.some((l) => l.theme === t));
+---
+<Base title="Labs" section="labs" description="Les simulations interactives de l'Atlas : 3D, entraînement en direct, modèles qui tournent dans le navigateur.">
+  <div class="wrap page">
+    <h1>Labs</h1>
+    <p class="lede">Chaque lab montre une notion en mouvement. Commence par écrire ta prédiction 🔮, manipule, puis coche ce que tu as observé : ta progression reste dans ce navigateur.</p>
+    <p class="muted small">{labs.length} labs, et les <a href={url('explorateurs/')}>{explorers.length} explorateurs</a> de workbookMaths en complément.</p>
+    {used.map((t) => (
+      <section class="theme-block">
+        <div class="cahier">
+          <div class="marge"><h2>{THEMES[t].title}</h2><p class="small">{THEMES[t].blurb}</p></div>
+          <ul class="list-rows corps">
+            {labs.filter((l) => l.theme === t).map((l) => (
+              <li>
+                <a class="row" href={url(`labs/${l.slug}/`)}>
+                  <span class="rid" style="color:var(--orange)" data-done={l.slug}>{l.tech === 'ML en direct' ? 'ML' : l.tech}</span>
+                  <span><span class="rtitle">{l.title}</span><span class="rsub">{l.summary}</span></span>
+                  <span class="rmeta">{l.chapters.slice(0, 3).map((k) => byKey.get(k)?.id).filter(Boolean).join(', ')}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>
+<style>
+  .theme-block { margin-top: 2.5rem; }
+  .theme-block h2 { margin: 0 0 .4rem; font-size: 1.3rem; }
+  .theme-block .rid { font-size: .85rem; font-family: var(--sans); font-weight: 700; }
+</style>

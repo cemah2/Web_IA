@@ -1,0 +1,38 @@
+---
+// The common study path drawn as a two-track line: workbookMaths stops above, workbookIA stops below.
+import { groups } from '../lib/parcours';
+const gs = groups();
+---
+<div class="metro" role="list" aria-label="Le parcours commun, dans l'ordre">
+  {gs.map((g) => (
+    <section class="seg-part" role="listitem">
+      <h3>{g.part === 'fin' ? '' : `Partie ${g.part} · `}{g.name}</h3>
+      <div class="track">
+        {g.stops.map((s) => (
+          <a class={`stop ${s.repo} ${s.kind}`} href={s.href} title={`${s.id} · ${s.title}`} target={s.kind === 'chapter' ? undefined : '_blank'}>
+            <span class="lbl">{s.id}</span>
+            <span class="pin" aria-hidden="true"></span>
+            <span class="sr-only">{s.repo === 'ia' ? 'workbookIA' : 'workbookMaths'}, {s.title}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+</div>
+<style>
+  .metro { display: flex; gap: 0; overflow-x: auto; padding: .5rem 0 1rem; scroll-snap-type: x proximity; scrollbar-width: thin; }
+  .seg-part { flex: none; scroll-snap-align: start; padding-right: 1.2rem; border-left: 2px solid var(--margin); padding-left: .7rem; }
+  .seg-part h3 { font-family: var(--sans); font-size: .82rem; font-weight: 700; color: var(--ink-2); margin: 0 0 .6rem; white-space: nowrap; }
+  .track { position: relative; display: flex; gap: 4px; height: 7.2rem; }
+  .track::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 3px; background: var(--rule-2); border-radius: 2px; transform: translateY(-50%); }
+  .stop { position: relative; width: 1.9rem; flex: none; text-decoration: none; display: flex; flex-direction: column; align-items: center; }
+  .stop .pin { position: absolute; top: 50%; left: 50%; width: .8rem; height: .8rem; border-radius: 50%; transform: translate(-50%, -50%); background: var(--paper); border: 3px solid currentColor; }
+  .stop.maths { color: var(--maths); }
+  .stop.ia { color: var(--ia); }
+  .stop.checkpoint .pin, .stop.special .pin { border-radius: 2px; width: .75rem; height: .75rem; background: currentColor; }
+  .stop .lbl { position: absolute; font-size: .72rem; font-weight: 700; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; color: var(--ink-2); }
+  .stop.maths .lbl { bottom: calc(50% + .75rem); }
+  .stop.ia .lbl { top: calc(50% + .75rem); }
+  .stop:hover .pin, .stop:focus-visible .pin { background: currentColor; transform: translate(-50%, -50%) scale(1.25); }
+  .stop:hover .lbl { color: var(--ink); }
+</style>

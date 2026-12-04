@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+public/wb/
+public/data/
+public/pagefind/
+src/data/generated/
+.DS_Store
+__pycache__/
+*.pyc

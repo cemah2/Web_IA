@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import projectsRaw from '../data/generated/projects.json';
+import { url } from '../lib/data';
+import { md, mdi } from '../lib/md';
+type P = { slug: string; title: string; intro: string; figures: string[]; results: any; runs: Record<string, string>[]; github: string };
+const projects = projectsRaw as P[];
+const LABS: Record<string, [string, string][]> = {
+  partie_4_mini_framework: [['playground', 'Entraîner un réseau en direct'], ['retropropagation', 'La rétropropagation sur un graphe']],
+  partie_5_classifieur_cifar10: [['cnn-cifar', 'Ton CNN CIFAR-10 dans le navigateur']],
+  partie_6_generatif: [['diffusion', 'La diffusion : du bruit à la forme']],
+};
+const pct = (x: number) => `${(x * 100).toFixed(1).replace('.', ',')} %`;
+function keyFacts(p: P): [string, string][] {
+  const r = p.results || {};
+  const out: [string, string][] = [];
+  const num = (v: any) => (typeof v === 'number' ? (v <= 1 && v >= 0 ? pct(v) : String(Math.round(v * 1000) / 1000).replace('.', ',')) : null);
+  for (const [k, lab] of [['val_accuracy', 'précision en validation'], ['test_accuracy', 'précision sur le test scellé'], ['n_parameters', 'paramètres'], ['params', 'paramètres'], ['best_epoch', 'meilleure époque'], ['n_train', 'exemples d\'entraînement']] as const) {
+    const v = num(r[k]);
+    if (v && !(k === 'params' && out.some((o) => o[0] === 'paramètres'))) out.push([lab, k.includes('param') || k.includes('epoch') || k === 'n_train' ? String(r[k]).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : v]);
+  }
+  if (r.test && typeof r.test === 'object') for (const [k, v] of Object.entries(r.test).slice(0, 4)) { const s = num(v); if (s) out.push([`test : ${k}`, s]); }
+  if (typeof r.chosen === 'string') out.push(['modèle retenu', r.chosen]);
+  else if (r.chosen && typeof r.chosen === 'object' && r.chosen.name) out.push(['modèle retenu', String(r.chosen.name)]);
+  return out.slice(0, 7);
+}
+const runs = projects.find((p) => p.runs.length)?.runs ?? [];
+const maxAcc = Math.max(...runs.map((r) => Number(r.val_acc) || 0), 0.01);
+---
+<Base title="Projets" section="projets" description="Les six mini-projets de workbookIA et le projet final : ce qu'ils montrent, leurs résultats et les labs qui les prolongent.">
+  <div class="wrap page">
+    <h1>Projets</h1>
+    <p class="lede">Chaque partie de workbookIA se termine par un mini-projet prêt pour un portfolio. Voici ce que montre chacun, avec les figures et les chiffres de la solution de référence. Les énoncés, les kits de départ et les grilles sont dans le dépôt.</p>
+    {projects.map((p, i) => {
+      const facts = keyFacts(p);
+      return (
+        <section class="cahier proj">
+          <div class="marge"><div class="sticky"><div class="big-id" style="color:var(--ia)">MP{i + 1}</div><p class="small">Partie {['I', 'II', 'III', 'IV', 'V', 'VI'][i]}</p>
+            <a class="btn btn-ghost" href={p.github} target="_blank" rel="noopener">Le projet sur GitHub</a></div></div>
+          <div class="corps">
+            <h2 set:html={mdi(p.title.replace(/^Mini-projet MP\d+ — /, ''))} />
+            <div class="prose" set:html={md(p.intro, { repo: 'ia', baseDir: `projets/${p.slug}` })} />
+            {facts.length > 0 && <dl class="facts">{facts.map(([k, v]) => <div><dt>{k}</dt><dd class="num">{v}</dd></div>)}</dl>}
+            {(LABS[p.slug] ?? []).length > 0 && <p class="tags">{LABS[p.slug].map(([s, t]) => <a class="tag" href={url(`labs/${s}/`)} style="color:var(--orange)">Lab : {t}</a>)}</p>}
+            {p.runs.length > 0 && (
+              <figure class="runs">
+                <figcaption><b>Le journal des expériences</b> : la précision en validation de chaque run, de la baseline au modèle livré.</figcaption>
+                {p.runs.map((r) => (
+                  <div class="run"><span title={r.note}>{r.run}</span><span class="b"><i style={`width:${(Number(r.val_acc) / maxAcc) * 100}%`}></i></span><span class="num">{pct(Number(r.val_acc))}</span></div>
+                ))}
+              </figure>
+            )}
+            {p.figures.length > 0 && (
+              <div class="gallery">
+                {p.figures.filter((f) => !/_pas\.png$/.test(f) && !(f.endsWith('.png') && p.figures.includes(f.replace('.png', '.gif')))).map((f) => (
+                  <figure><img src={url(`wb/ia/projets/${p.slug}/${f}`)} alt={f.replace(/[_-]/g, ' ').replace(/\.\w+$/, '')} loading="lazy" data-zoom /><figcaption>{f.replace(/[_-]/g, ' ').replace(/\.\w+$/, '')}</figcaption></figure>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      );
+    })}
+    <section class="cahier proj">
+      <div class="marge"><div class="big-id" style="color:var(--margin)">PF</div></div>
+      <div class="corps prose">
+        <h2>Le projet final</h2>
+        <p>Un projet de bout en bout sur un dataset que tu choisis, en 13 étapes (4 à 6 semaines) : cadrage avec une métrique fixée à l'avance, data card, baseline classique contre deep learning sous un protocole figé, test scellé ouvert une seule fois, dépôt professionnel (paquet testé, intégration continue, model card) et soutenance comme en entretien. Il n'y a pas de solution de référence : le projet est le tien.</p>
+        <p><a class="btn btn-ghost" href="https://github.com/cemah2/workbookIA/tree/main/projets/projet_final" target="_blank" rel="noopener">Le cahier des charges sur GitHub</a></p>
+      </div>
+    </section>
+  </div>
+</Base>
+<style>
+  .proj { margin-top: 3.5rem; }
+  .proj h2 { margin-top: 0; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .8rem 1.5rem; margin: 1.2rem 0; padding: 1rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .facts dt { font-size: .8rem; color: var(--ink-3); }
+  .facts dd { margin: 0; font-family: var(--serif); font-size: 1.35rem; font-weight: 600; }
+  .runs { margin: 1.5rem 0; max-width: 46rem; }
+  .runs figcaption { margin-bottom: .6rem; font-size: .92rem; color: var(--ink-2); }
+  .run { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 4rem; gap: .6rem; align-items: center; font-size: .85rem; margin: 3px 0; }
+  .run span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+  .run .b { height: 12px; background: var(--paper-2); border-radius: 3px; overflow: hidden; }
+  .run .b i { display: block; height: 100%; background: var(--ia); }
+  .run .num { text-align: right; }
+</style>

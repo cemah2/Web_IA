@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { meta, url } from '../lib/data';
+---
+<Base title="À propos" description="D'où vient le contenu de l'Atlas, comment il est construit, et les crédits.">
+  <div class="wrap page prose">
+    <h1>À propos</h1>
+    <p class="lede">L'Atlas est une vitrine interactive pour deux cours en français : <a href="https://github.com/cemah2/workbookIA" target="_blank" rel="noopener">workbookIA</a> et <a href="https://github.com/cemah2/workbookMaths" target="_blank" rel="noopener">workbookMaths</a>. Il résume, relie et fait manipuler ; le cours complet reste dans les dépôts.</p>
+    <h2>Comment le site est fabriqué</h2>
+    <p>Les deux dépôts sont inclus en lecture seule (sous-modules git). À chaque construction, un script lit leurs syllabus, leurs fiches, leurs glossaires, formulaires et flashcards, copie leurs figures et leurs animations, convertit le modèle CIFAR-10 du mini-projet 5 pour le navigateur et calcule les embeddings à partir des deux romans du domaine public. Le site se reconstruit chaque nuit : il suit les dépôts sans intervention.</p>
+    <p>Versions utilisées pour cette construction : workbookIA {meta.commits?.ia}, workbookMaths {meta.commits?.maths}.</p>
+    <h2>Ce que le site ne contient pas</h2>
+    <p>Les solutions des exercices n'y sont pas, pour respecter la règle des workbooks : on essaie vraiment avant de regarder. Les fiches ne sont pas reproduites en entier : chaque page de chapitre en donne l'essentiel et renvoie à la fiche sur GitHub.</p>
+    <h2>Technique</h2>
+    <ul>
+      <li>Site statique : Astro, avec des composants React pour les parties interactives.</li>
+      <li>3D : Three.js et React Three Fiber. Formules : KaTeX, rendu à la construction.</li>
+      <li>Les réseaux de neurones des labs (MLP, CNN) sont calculés en TypeScript, sans bibliothèque de machine learning.</li>
+      <li>Flashcards : algorithme FSRS (ts-fsrs). Recherche : Pagefind, entièrement dans le navigateur.</li>
+      <li>Ta progression (prédictions, observations, chapitres faits, flashcards) reste dans ton navigateur : rien n'est envoyé.</li>
+    </ul>
+    <h2>Crédits</h2>
+    <ul>
+      <li>Les cours, fiches, figures, animations, explorateurs et flashcards : les auteurs de workbookIA et workbookMaths.</li>
+      <li>Les livres suivis par les dépôts : A. Glassner, <i>Deep Learning: From Basics to Practice</i> (2018) ; M. P. Deisenroth, A. A. Faisal et C. S. Ong, <i>Mathematics for Machine Learning</i> (2020). Aucun passage n'en est reproduit.</li>
+      <li>CIFAR-10 : A. Krizhevsky, <i>Learning Multiple Layers of Features from Tiny Images</i> (2009) ; 80 images du jeu de test servent d'exemples au lab.</li>
+      <li>Textes du domaine public (Project Gutenberg) : J. Verne, <i>Le Tour du monde en quatre-vingts jours</i> ; A. Conan Doyle, <i>The Adventures of Sherlock Holmes</i>.</li>
+      <li>Polices : Spectral (Production Type) et Atkinson Hyperlegible Next (Braille Institute), sous licence OFL.</li>
+    </ul>
+    <p><a href={url('/')}>Retour à l'accueil</a></p>
+  </div>
+</Base>

@@ -1,0 +1,68 @@
+---
+import Base from '../../layouts/Base.astro';
+import { studyChapters, chapterUrl, fmtHours, meta, IA_PARTS, MATHS_PARTS, repoName } from '../../lib/data';
+import { labsFor } from '../../labs/registry';
+const parts = (repo: 'ia' | 'maths') => (repo === 'ia' ? IA_PARTS : MATHS_PARTS).map((p) => ({
+  p, title: repo === 'ia' ? meta.iaPartTitles[p] : meta.mathsPartTitles[p],
+  chs: studyChapters.filter((c) => c.repo === repo && c.part === p),
+})).filter((g) => g.chs.length);
+---
+<Base title="Chapitres" section="chapitres" description="Les 91 chapitres de workbookIA et workbookMaths, résumés, avec leurs prérequis, leurs figures et leurs labs.">
+  <div class="wrap page">
+    <h1>Chapitres</h1>
+    <p class="lede">Chaque page résume un chapitre : l'essentiel en dix lignes, les images mentales, les figures et animations de la fiche, les prérequis, et un lien vers la fiche complète sur GitHub.</p>
+    <div class="filter" data-pagefind-ignore>
+      <input id="f" type="search" placeholder="Filtrer : bayes, gradient, M12, attention…" aria-label="Filtrer les chapitres" />
+      <div class="seg" role="group" aria-label="Cours">
+        <button type="button" data-repo="all" aria-pressed="true">Les deux</button>
+        <button type="button" data-repo="maths" aria-pressed="false"><span class="dot maths"></span> workbookMaths</button>
+        <button type="button" data-repo="ia" aria-pressed="false"><span class="dot ia"></span> workbookIA</button>
+      </div>
+    </div>
+    <div class="two-cols">
+      {(['maths', 'ia'] as const).map((repo) => (
+        <section class="col" data-col={repo}>
+          <h2><span class={`dot ${repo}`}></span> {repoName(repo)}</h2>
+          {parts(repo).map((g) => (
+            <div class="part">
+              <h3>Partie {g.p} · {g.title}</h3>
+              <ul class="list-rows">
+                {g.chs.map((c) => (
+                  <li data-q={`${c.id} ${c.title} ${c.teaches.join(' ')}`.toLowerCase()}>
+                    <a class="row" href={chapterUrl(c)}>
+                      <span class="rid" style={`color:var(--${c.repo})`}>{c.id}</span>
+                      <span><span class="rtitle">{c.title}</span>{labsFor(c.key).length > 0 && <span class="rsub">{labsFor(c.key).length} lab{labsFor(c.key).length > 1 ? 's' : ''}</span>}</span>
+                      <span class="rmeta num">{fmtHours(c.hours)}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      ))}
+    </div>
+  </div>
+</Base>
+<style>
+  .filter { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin: 1.5rem 0; }
+  .filter input { flex: 1 1 18rem; font: inherit; padding: .55rem .8rem; border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }
+  .two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+  @media (max-width: 900px) { .two-cols { grid-template-columns: 1fr; } }
+  .col h2 { margin-top: 0; display: flex; align-items: center; gap: .5rem; }
+  .part h3 { font-family: var(--sans); font-size: .9rem; color: var(--ink-2); margin: 1.6rem 0 .4rem; }
+  .list-rows a.row { grid-template-columns: 3.6rem minmax(0, 1fr) auto; }
+</style>
+<script>
+  const input = document.getElementById('f') as HTMLInputElement;
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-repo]');
+  let repo = 'all';
+  const apply = () => {
+    const q = input.value.trim().toLowerCase();
+    document.querySelectorAll<HTMLElement>('[data-col]').forEach((col) => { col.style.display = repo === 'all' || col.dataset.col === repo ? '' : 'none'; });
+    document.querySelectorAll<HTMLElement>('li[data-q]').forEach((li) => { li.style.display = !q || li.dataset.q!.includes(q) ? '' : 'none'; });
+    document.querySelectorAll<HTMLElement>('.part').forEach((p) => { p.style.display = [...p.querySelectorAll<HTMLElement>('li[data-q]')].some((l) => l.style.display !== 'none') ? '' : 'none'; });
+  };
+  input.addEventListener('input', apply);
+  btns.forEach((b) => b.addEventListener('click', () => { repo = b.dataset.repo!; btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); apply(); }));
+</script>

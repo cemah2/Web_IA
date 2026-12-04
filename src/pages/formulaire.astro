@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import formulaires from '../data/generated/formulaires.json';
+import { md } from '../lib/md';
+const f = formulaires as { ia: string; maths: string };
+// Drop the title line and the "Une partie de …" notes; demote nothing (h2 = part or chapter, h3 = chapter).
+const clean = (s: string) => s.replace(/^# .*$/gm, '').replace(/^\*Une partie de .*\*$/gm, '');
+const htmlMaths = md(clean(f.maths), { repo: 'maths', baseDir: 'annexes' });
+const htmlIa = md(clean(f.ia), { repo: 'ia', baseDir: 'annexes' });
+---
+<Base title="Formulaire" section="formulaire" description="Toutes les formules des deux workbooks, rangées par chapitre, avec les conventions des bibliothèques.">
+  <div class="wrap page">
+    <h1>Formulaire</h1>
+    <p class="lede">Les formulaires des deux dépôts, rendus avec leurs formules. Filtre par mot-clé : seules les sections qui le contiennent restent affichées.</p>
+    <div class="ffilter" data-pagefind-ignore>
+      <input id="fq" type="search" placeholder="softmax, Bayes, Adam, SVD…" aria-label="Filtrer les formules" />
+      <div class="seg" role="group">
+        <button type="button" data-t="maths" aria-pressed="true"><span class="dot maths"></span> workbookMaths</button>
+        <button type="button" data-t="ia" aria-pressed="false"><span class="dot ia"></span> workbookIA</button>
+      </div>
+    </div>
+    <article class="formulaire" data-tab="maths"><Fragment set:html={htmlMaths} /></article>
+    <article class="formulaire" data-tab="ia" hidden><Fragment set:html={htmlIa} /></article>
+  </div>
+</Base>
+<style>
+  .ffilter { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin: 1.5rem 0; position: sticky; top: 3.6rem; background: var(--paper); padding: .6rem 0; z-index: 5; }
+  .ffilter input { flex: 1 1 18rem; font: inherit; padding: .55rem .8rem; border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }
+  .formulaire :global(h2) { border-top: 2px solid var(--margin); padding-top: .8rem; }
+  .formulaire :global(table) { margin: .6rem 0 1.2rem; }
+  .formulaire :global(td:first-child) { font-weight: 600; min-width: 10rem; }
+  .formulaire :global(.section-hidden) { display: none; }
+</style>
+<script>
+  const q = document.getElementById('fq') as HTMLInputElement;
+  const tabs = document.querySelectorAll<HTMLButtonElement>('[data-t]');
+  // Wrap each h3 (or h2 when no h3) and the content until the next heading in a section to filter.
+  document.querySelectorAll<HTMLElement>('.formulaire').forEach((art) => {
+    const kids = [...art.children];
+    let cur: HTMLElement | null = null;
+    for (const k of kids) {
+      if (/^H[23]$/.test(k.tagName)) { cur = document.createElement('section'); cur.className = 'fsec'; art.insertBefore(cur, k); }
+      if (cur) cur.appendChild(k);
+    }
+  });
+  const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const apply = () => {
+    const t = norm(q.value.trim());
+    document.querySelectorAll<HTMLElement>('.fsec').forEach((s) => s.classList.toggle('section-hidden', !!t && !norm(s.textContent || '').includes(t)));
+  };
+  q.addEventListener('input', apply);
+  tabs.forEach((b) => b.addEventListener('click', () => {
+    tabs.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll<HTMLElement>('.formulaire').forEach((a) => (a.hidden = a.dataset.tab !== b.dataset.t));
+  }));
+</script>

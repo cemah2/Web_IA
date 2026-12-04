@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import MetroLine from '../components/MetroLine.astro';
+import { OptimizerHero } from '../labs/optimiseurs3d';
+import { labs, THEMES } from '../labs/registry';
+import { meta, url, byKey, chapterUrl, studyChapters } from '../lib/data';
+
+const flagship = labs.filter((l) => l.flagship);
+const c = meta.counts;
+const nf = (n: number) => n.toLocaleString('fr-FR');
+const ia = studyChapters.filter((x) => x.repo === 'ia').length;
+const ma = studyChapters.filter((x) => x.repo === 'maths').length;
+---
+<Base title="Accueil">
+  <section class="hero seyes">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <p class="kicker"><span class="dot maths"></span> workbookMaths et <span class="dot ia"></span> workbookIA</p>
+        <h1>Les maths et l'IA, à manipuler.</h1>
+        <p class="lede">Deux cours en français pour se reconvertir seul vers le machine learning : {ma} chapitres de maths, {ia} chapitres d'IA, résumés ici et reliés dans un seul parcours. Les notions qui comptent ont leur lab, une simulation que tu fais bouger pour voir ce que disent les formules.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href={url('parcours/')}>Commencer le parcours</a>
+          <a class="btn btn-ghost" href={url('labs/')}>Ouvrir les labs</a>
+        </div>
+        <p class="small muted">{nf(c.exercises)} exercices, {nf(c.flashcards)} flashcards et {nf(c.glossary)} termes de glossaire viennent des deux dépôts.</p>
+      </div>
+      <figure class="hero-stage" aria-label="Simulation : trois optimiseurs descendent une surface de loss">
+        <OptimizerHero client:only="react" />
+        <figcaption>SGD, Momentum et Adam descendent la même surface. Clique dessus pour lâcher les billes ailleurs.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="block">
+      <div class="block-head">
+        <h2>Un seul chemin pour deux cours</h2>
+        <p class="muted">Avant chaque chapitre d'IA, les chapitres de maths qui le préparent. En haut les maths, en bas l'IA ; les carrés sont les examens blancs et les projets. <a href={url('parcours/')}>Voir le parcours en détail</a>.</p>
+      </div>
+      <MetroLine />
+    </section>
+
+    <section class="block">
+      <div class="block-head">
+        <h2>Les labs phares</h2>
+        <p class="muted">En 3D quand l'espace aide à comprendre, en direct quand il faut voir un modèle apprendre. <a href={url('labs/')}>Tous les labs</a>.</p>
+      </div>
+      <ul class="lab-plates">
+        {flagship.map((l) => (
+          <li>
+            <a href={url(`labs/${l.slug}/`)}>
+              <span class="theme">{THEMES[l.theme].title}</span>
+              <b>{l.title}</b>
+              <span class="sum">{l.summary}</span>
+              <span class="chips">{l.chapters.slice(0, 3).map((k) => { const ch = byKey.get(k); return ch ? <span class={`tag ${ch.repo}`}><span class={`dot ${ch.repo}`}></span>{ch.id}</span> : null; })}<span class="tech">{l.tech}</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="block three">
+      <a href={url('revision/')}><b>Flashcards</b><span>{nf(c.flashcards)} cartes des deux dépôts, avec répétition espacée dans ton navigateur.</span></a>
+      <a href={url('glossaire/')}><b>Glossaire</b><span>{nf(c.glossary)} termes, du français à l'anglais et retour.</span></a>
+      <a href={url('formulaire/')}><b>Formulaire</b><span>Toutes les formules, rangées par chapitre.</span></a>
+      <a href={url('carte/')}><b>Carte des notions</b><span>Les 91 chapitres et leurs prérequis, en 3D.</span></a>
+    </section>
+  </div>
+</Base>
+<style>
+  .hero { border-bottom: 1px solid var(--rule); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 2rem; align-items: center; min-height: min(78vh, 46rem); padding-top: 2rem; padding-bottom: 2rem; }
+  .hero-text { padding: 1.5rem 0; }
+  .kicker { color: var(--ink-2); font-size: .95rem; margin: 0 0 1rem; display: flex; align-items: center; gap: .4rem; }
+  .hero h1 { font-size: clamp(2.5rem, 5.4vw, 4.3rem); line-height: 1.02; letter-spacing: -.025em; max-width: 16ch; }
+  .hero .lede { margin-top: 1.2rem; }
+  .hero-stage { position: relative; margin: 0; height: min(68vh, 40rem); min-height: 24rem; }
+  .hero-stage figcaption { position: absolute; left: 0; bottom: -.2rem; font-size: .85rem; color: var(--ink-2); max-width: 34ch; }
+  :global(.hero-switch) { position: absolute; right: 0; top: 0; display: flex; flex-wrap: wrap; gap: .3rem; justify-content: flex-end; max-width: 26rem; }
+  :global(.hero-switch button) { font: inherit; font-size: .8rem; padding: .25rem .55rem; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--paper); color: var(--ink-2); cursor: pointer; }
+  :global(.hero-switch button[aria-pressed='true']) { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; min-height: 0; }
+    .hero-text { background: var(--paper); padding-right: 0; }
+    .hero-stage { height: 26rem; }
+  }
+  .block { margin-top: 4rem; }
+  .block-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 2rem; align-items: end; margin-bottom: 1.2rem; }
+  .block-head h2 { margin: 0; }
+  .block-head p { margin: 0; }
+  @media (max-width: 800px) { .block-head { grid-template-columns: 1fr; gap: .4rem; } }
+  .lab-plates { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); }
+  .lab-plates li { margin: 0; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .lab-plates a { display: flex; flex-direction: column; gap: .35rem; padding: 1.1rem 1.1rem 1rem; text-decoration: none; color: var(--ink); height: 100%; }
+  .lab-plates a:hover { background: var(--paper-2); }
+  .lab-plates .theme { font-size: .8rem; color: var(--ink-3); }
+  .lab-plates b { font-family: var(--serif); font-size: 1.3rem; font-weight: 600; line-height: 1.2; }
+  .lab-plates .sum { color: var(--ink-2); font-size: .93rem; flex: 1; }
+  .lab-plates .chips { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; margin-top: .4rem; }
+  .lab-plates .tech { margin-left: auto; font-size: .78rem; color: var(--orange); font-weight: 700; }
+  .three { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0; border-top: 2px solid var(--ink); }
+  .three a { padding: 1.1rem 1.2rem 1.2rem 0; text-decoration: none; color: var(--ink); display: flex; flex-direction: column; gap: .3rem; }
+  .three a b { font-family: var(--serif); font-size: 1.35rem; font-weight: 600; }
+  .three a span { color: var(--ink-2); font-size: .93rem; }
+  .three a:hover b { text-decoration: underline; text-decoration-color: var(--margin); text-underline-offset: .2em; }
+</style>

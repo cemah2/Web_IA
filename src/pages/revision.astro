@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import Flashcards from '../components/Flashcards.tsx';
+import { studyChapters, url, meta } from '../lib/data';
+const chs = studyChapters.map((c) => ({ key: c.key, id: c.id, title: c.title, repo: c.repo, part: c.part }));
+---
+<Base title="Flashcards" section="revision" description="Les flashcards des deux workbooks, avec répétition espacée (FSRS) dans le navigateur.">
+  <div class="wrap page">
+    <h1>Flashcards</h1>
+    <p class="lede">Les {meta.counts.flashcards.toLocaleString('fr-FR')} cartes des deux dépôts, avec un ordonnancement par répétition espacée. Dix minutes par jour suffisent, comme le demandent les règles d'or des workbooks. Tu préfères Anki ? Les dépôts exportent aussi des paquets Anki.</p>
+    <Flashcards client:only="react" chapters={chs} base={url('')} />
+  </div>
+</Base>

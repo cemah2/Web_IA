@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import LabHost from '../../labs/LabHost.tsx';
+import { Predict, Observe } from '../../components/LabNotes.tsx';
+import { labs, labBySlug, THEMES } from '../../labs/registry';
+import { byKey, chapterUrl, url } from '../../lib/data';
+import { md } from '../../lib/md';
+
+export function getStaticPaths() {
+  return labs.map((l) => ({ params: { slug: l.slug } }));
+}
+const lab = labBySlug.get(Astro.params.slug!)!;
+const chs = lab.chapters.map((k) => byKey.get(k)).filter(Boolean);
+const same = labs.filter((l) => l.theme === lab.theme && l.slug !== lab.slug);
+---
+<Base title={lab.title} section="labs" description={lab.summary}>
+  <div class="wrap page">
+    <p class="muted small" style="margin:0 0 .4rem"><a href={url('labs/')}>Labs</a> / {THEMES[lab.theme].title}</p>
+    <h1>{lab.title}</h1>
+    <p class="lede">{lab.summary}</p>
+    <div class="tags" style="margin-top:.8rem" data-pagefind-ignore>
+      {chs.map((c) => <a class={`tag ${c!.repo}`} href={chapterUrl(c!)}><span class={`dot ${c!.repo}`}></span>{c!.id} · {c!.title}</a>)}
+    </div>
+    <Predict client:load slug={lab.slug} question={lab.predict} />
+    <div class="lab-root">
+      <LabHost client:only="react" slug={lab.slug}>
+        <div class="lab-loading" slot="fallback">Chargement du lab…</div>
+      </LabHost>
+    </div>
+    <div class="lab-text">
+      <Observe client:load slug={lab.slug} items={lab.observe} />
+      <section class="prose">
+        <h2>Ce qui se passe</h2>
+        <Fragment set:html={md(lab.explain)} />
+      </section>
+    </div>
+    {same.length > 0 && (
+      <section data-pagefind-ignore>
+        <h2>Dans le même thème</h2>
+        <ul class="list-rows">
+          {same.map((l) => <li><a class="row" href={url(`labs/${l.slug}/`)}><span class="rid" style="color:var(--orange)">Lab</span><span><span class="rtitle">{l.title}</span><span class="rsub">{l.summary}</span></span><span class="rmeta">{l.tech}</span></a></li>)}
+        </ul>
+      </section>
+    )}
+  </div>
+</Base>
+<style>
+  .lab-text { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; }
+  @media (max-width: 900px) { .lab-text { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,58 @@
+name: Construire et publier l'Atlas
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 3 * * *'   # chaque nuit : le site suit les mises à jour des deux workbooks
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          fetch-depth: 1
+      - name: Prendre la dernière version des workbooks (lecture seule)
+        run: git submodule update --init --remote --depth 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dépendances
+        run: |
+          pip install numpy
+          npm ci
+      - name: Extraire les données des workbooks
+        run: npm run data
+      - name: Construire le site et l'index de recherche
+        run: |
+          npx astro build
+          npx pagefind --site dist
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

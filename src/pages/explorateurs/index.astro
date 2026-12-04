@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { explorers, byKey, url } from '../../lib/data';
+import { mdi } from '../../lib/md';
+---
+<Base title="Explorateurs" section="explorateurs" description="Les 40 explorateurs interactifs de workbookMaths, ouverts directement dans le navigateur.">
+  <div class="wrap page">
+    <h1>Explorateurs</h1>
+    <p class="lede">Les {explorers.length} pages interactives de workbookMaths, dans l'ordre du parcours. Sur GitHub elles ne s'affichent qu'en code ; ici, elles s'ouvrent directement. Chacune finit par une liste « À observer » qui est un exercice.</p>
+    <ul class="list-rows" style="margin-top:2rem">
+      {explorers.map((e) => (
+        <li>
+          <a class="row" href={url(`explorateurs/${e.name}/`)}>
+            <span class="rid" style="color:var(--maths);font-size:.85rem;font-family:var(--sans)">{e.chapters.map((k) => byKey.get(k)?.id).filter(Boolean).slice(0, 2).join(', ')}</span>
+            <span><span class="rtitle">{e.title}</span><span class="rsub" set:html={mdi(e.what)} /></span>
+            <span class="rmeta">2D</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>
