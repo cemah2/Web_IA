@@ -39,9 +39,8 @@ export const figUrl = (c: Chapter, f: Figure) => url(`wb/${c.repo}/${c.slug}/${f
 /** A chapter reference ("12", "M12c", "R4", "0B") from either workbook, resolved to a chapter. */
 export function resolveRef(ref: string, prefer: Repo): Chapter | undefined {
   const s = ref.trim().toLowerCase();
-  const a = byKey.get(`${prefer}-${s}`);
-  if (a) return a;
-  return byKey.get(`${prefer === 'ia' ? 'maths' : 'ia'}-${s}`);
+  const ok = (c?: Chapter) => (c && c.kind === 'chapter' ? c : undefined);
+  return ok(byKey.get(`${prefer}-${s}`)) ?? ok(byKey.get(`${prefer === 'ia' ? 'maths' : 'ia'}-${s}`));
 }
 
 export const studyChapters = chapters
