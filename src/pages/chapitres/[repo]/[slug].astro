@@ -8,7 +8,7 @@ export function getStaticPaths() {
   return chapters.filter((c) => c.kind === 'chapter').map((c) => ({ params: { repo: c.repo, slug: c.slug }, props: { key: c.key } }));
 }
 const c = byKey.get(Astro.props.key) as Chapter;
-const opts = { repo: c.repo, baseDir: c.dir };
+const opts = { repo: c.repo, baseDir: c.dir, slug: c.slug };
 const { prev, next } = neighbours(c);
 const reqs = c.requires.map((r) => ({ ...r, ch: resolveRef(r.from, c.repo) }));
 const later = usedBy(c);

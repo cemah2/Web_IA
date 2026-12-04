@@ -1,0 +1,26 @@
+---
+// Renders the TeX left by md(..., { lazyMath: true }) with KaTeX, only when it comes near the screen.
+---
+<script>
+  import katex from 'katex';
+  const render = (el: Element) => {
+    const display = el.classList.contains('math-display');
+    const tex = el.textContent || '';
+    const span = document.createElement(display ? 'div' : 'span');
+    try { katex.render(tex, span, { displayMode: display, throwOnError: false, strict: false }); } catch { span.textContent = tex; }
+    const target = display && el.parentElement?.tagName === 'PRE' ? el.parentElement : el;
+    target.replaceWith(span);
+  };
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { io.unobserve(e.target); render(e.target); }
+  }, { rootMargin: '800px 0px' });
+  const scan = () => document.querySelectorAll('code.math-inline, code.math-display').forEach((el) => io.observe(el));
+  scan();
+  // filters can reveal hidden rows: observe again after each change
+  document.addEventListener('input', () => setTimeout(scan, 50));
+  document.addEventListener('click', () => setTimeout(scan, 50));
+</script>
+<style is:global>
+  code.math-inline, code.math-display { background: none; font-family: 'KaTeX_Main', 'Times New Roman', serif; font-size: 1.02em; }
+  pre:has(> code.math-display) { background: none; margin: .6rem 0; white-space: pre-wrap; }
+</style>

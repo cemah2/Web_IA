@@ -9,7 +9,8 @@ Une vitrine interactive pour deux cours en français, à faire seul :
 - **91 pages de chapitre** générées depuis les dépôts : l'essentiel en dix lignes, les images mentales, les figures et
   animations, les prérequis, les notions, et un lien vers la fiche complète.
 - **Un parcours unique** : avant chaque chapitre d'IA, les chapitres de maths qui le préparent.
-- **Des labs** : simulations 3D et modèles qui apprennent en direct dans le navigateur.
+- **47 labs** : simulations 3D, modèles qui apprennent en direct dans le navigateur (MLP, CNN CIFAR-10 du MP5,
+  REINFORCE sur CartPole), un vrai modèle d'embeddings (Transformers.js), SQL (sql.js) et Python (Pyodide).
 - **Les 40 explorateurs** de workbookMaths, ouverts directement.
 - **Une carte 3D** des chapitres et de leurs prérequis.
 - **Glossaire, formulaire, flashcards** (répétition espacée FSRS), recherche plein texte.
@@ -34,7 +35,7 @@ pour suivre les mises à jour des workbooks.
 
 | Dossier | Contenu |
 |---|---|
-| `scripts/` | extraction des données (syllabus, fiches, glossaires, formulaires, flashcards, figures), conversion du modèle CIFAR-10, embeddings |
+| `scripts/` | extraction des données (syllabus, fiches, glossaires, formulaires, flashcards, figures), conversion du modèle CIFAR-10 (sans PyTorch), embeddings PPMI-SVD, résultats précalculés des workbooks, ressources texte |
 | `src/pages/` | les pages (Astro) |
 | `src/labs/` | les labs (React, Three.js) et leur catalogue `registry.ts` |
 | `src/components/` | recherche, flashcards, carte des notions, ligne du parcours |

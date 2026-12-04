@@ -2,11 +2,12 @@
 import Base from '../layouts/Base.astro';
 import formulaires from '../data/generated/formulaires.json';
 import { md } from '../lib/md';
+import LazyMath from '../components/LazyMath.astro';
 const f = formulaires as { ia: string; maths: string };
 // Drop the title line and the "Une partie de …" notes; demote nothing (h2 = part or chapter, h3 = chapter).
 const clean = (s: string) => s.replace(/^# .*$/gm, '').replace(/^\*Une partie de .*\*$/gm, '');
-const htmlMaths = md(clean(f.maths), { repo: 'maths', baseDir: 'annexes' });
-const htmlIa = md(clean(f.ia), { repo: 'ia', baseDir: 'annexes' });
+const htmlMaths = md(clean(f.maths), { repo: 'maths', baseDir: 'annexes', lazyMath: true });
+const htmlIa = md(clean(f.ia), { repo: 'ia', baseDir: 'annexes', lazyMath: true });
 ---
 <Base title="Formulaire" section="formulaire" description="Toutes les formules des deux workbooks, rangées par chapitre, avec les conventions des bibliothèques.">
   <div class="wrap page">
@@ -22,6 +23,7 @@ const htmlIa = md(clean(f.ia), { repo: 'ia', baseDir: 'annexes' });
     <article class="formulaire" data-tab="maths"><Fragment set:html={htmlMaths} /></article>
     <article class="formulaire" data-tab="ia" hidden><Fragment set:html={htmlIa} /></article>
   </div>
+  <LazyMath />
 </Base>
 <style>
   .ffilter { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin: 1.5rem 0; position: sticky; top: 3.6rem; background: var(--paper); padding: .6rem 0; z-index: 5; }

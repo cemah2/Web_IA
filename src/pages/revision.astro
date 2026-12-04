@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Flashcards from '../components/Flashcards.tsx';
 import { studyChapters, url, meta } from '../lib/data';
-const chs = studyChapters.map((c) => ({ key: c.key, id: c.id, title: c.title, repo: c.repo, part: c.part }));
+const chs = studyChapters.map((c) => ({ key: c.key, id: c.id, title: c.title, repo: c.repo, part: c.part, rank: c.rank }));
 ---
 <Base title="Flashcards" section="revision" description="Les flashcards des deux workbooks, avec répétition espacée (FSRS) dans le navigateur.">
   <div class="wrap page">

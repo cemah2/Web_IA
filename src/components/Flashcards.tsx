@@ -3,7 +3,7 @@ import { fsrs, generatorParameters, createEmptyCard, Rating, type Card, type Gra
 import renderMathInElement from 'katex/contrib/auto-render';
 
 type FC = { id: string; ch: string; front: string; back: string; tags: string };
-type Meta = { key: string; id: string; title: string; repo: 'ia' | 'maths'; part: string };
+type Meta = { key: string; id: string; title: string; repo: 'ia' | 'maths'; part: string; rank?: number };
 
 const KEY = 'atlas-fsrs';
 const load = (): Record<string, Card> => {
@@ -65,7 +65,7 @@ export default function Flashcards({ chapters, base }: { chapters: Meta[]; base:
     return c.ch === deck;
   };
   const now = new Date();
-  const pool = useMemo(() => (cards ?? []).filter(inDeck), [cards, deck]);
+  const pool = useMemo(() => (cards ?? []).filter(inDeck).sort((a, b) => (chMeta.get(a.ch)?.rank ?? 999) - (chMeta.get(b.ch)?.rank ?? 999)), [cards, deck]);
   const seenToday = Object.values(state).filter((c) => c.last_review && new Date(c.last_review).toDateString() === now.toDateString() && c.reps === 1).length;
   const queue = useMemo(() => {
     if (mode === 'browse') return pool;

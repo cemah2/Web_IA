@@ -4,6 +4,7 @@ import glossaryRaw from '../data/generated/glossary.json';
 import visualRaw from '../data/generated/visual_glossary.json';
 import { resolveRef, chapterUrl, url } from '../lib/data';
 import { mdi } from '../lib/md';
+import LazyMath from '../components/LazyMath.astro';
 
 type G = { term: string; other: string; def: string; ch: string; repo: 'ia' | 'maths' };
 const glossary = (glossaryRaw as G[]).slice().sort((a, b) => a.term.replace(/[*`]/g, '').localeCompare(b.term.replace(/[*`]/g, ''), 'fr', { sensitivity: 'base' }));
@@ -44,14 +45,15 @@ const letters = [...new Set(glossary.map((g) => letter(g.term)))];
         const c = resolveRef(g.ch.replace(/[^\w]/g, ''), g.repo);
         const first = i === 0 || letter(glossary[i - 1].term) !== letter(g.term);
         return (
-          <div class="entry" data-r={g.repo} data-q={strip(`${g.term} ${g.other} ${g.def}`)} id={first ? `l-${letter(g.term)}` : undefined}>
-            <dt><span set:html={mdi(g.term)} /> {g.other && g.other !== g.term && <span class="other" set:html={mdi(g.other)} />}</dt>
-            <dd><span set:html={mdi(g.def, { repo: g.repo, baseDir: 'annexes' })} /> {c ? <a class={`tag ${c.repo}`} href={chapterUrl(c)}><span class={`dot ${c.repo}`}></span>{c.id}</a> : g.ch && <span class="tag">{g.ch}</span>}</dd>
+          <div class="entry" data-r={g.repo} id={first ? `l-${letter(g.term)}` : undefined}>
+            <dt><span set:html={mdi(g.term, { lazyMath: true })} /> {g.other && g.other !== g.term && <span class="other" set:html={mdi(g.other, { lazyMath: true })} />}</dt>
+            <dd><span set:html={mdi(g.def, { repo: g.repo, baseDir: 'annexes', lazyMath: true })} /> {c ? <a class={`tag ${c.repo}`} href={chapterUrl(c)}><span class={`dot ${c.repo}`}></span>{c.id}</a> : g.ch && <span class="tag">{g.ch}</span>}</dd>
           </div>
         );
       })}
     </dl>
   </div>
+  <LazyMath />
 </Base>
 <style>
   .visual { margin: 1.5rem 0; border: 1px solid var(--rule); border-radius: 8px; padding: .8rem 1rem; }
@@ -77,7 +79,7 @@ const letters = [...new Set(glossary.map((g) => letter(g.term)))];
   const entries = [...document.querySelectorAll<HTMLElement>('.entry')];
   let r = 'all';
   const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const keys = entries.map((e) => norm(e.dataset.q || ''));
+  const keys = entries.map((e) => norm(e.textContent || ''));
   const apply = () => {
     const t = norm(q.value.trim());
     let n = 0;

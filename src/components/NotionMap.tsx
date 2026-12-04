@@ -20,10 +20,10 @@ export default function NotionMap({ nodes: nodes0, links: links0 }: { nodes: N[]
     const ns = nodes0.map((n) => ({ ...n, fx: (n.rank - 50) * 0.16 }));
     const ls = links0.map((l) => ({ ...l }));
     const sim = forceSimulation(ns, 3)
-      .force('link', forceLink(ls).id((d: any) => d.id).distance(1.8).strength(0.08))
-      .force('charge', forceManyBody().strength(-6))
-      .force('y', forceY(0).strength(0.06))
-      .force('z', forceZ((d: any) => (d.repo === 'maths' ? 1.2 : -1.2)).strength(0.12))
+      .force('link', forceLink(ls).id((d: any) => d.id).distance(1.5).strength(0.03))
+      .force('charge', forceManyBody().strength(-1.2).distanceMax(4))
+      .force('y', forceY(0).strength(0.8))
+      .force('z', forceZ((d: any) => (d.repo === 'maths' ? 1.8 : -1.8)).strength(0.5))
       .stop();
     for (let i = 0; i < 260; i++) sim.tick();
     return { nodes: ns, links: ls };
@@ -70,7 +70,7 @@ export default function NotionMap({ nodes: nodes0, links: links0 }: { nodes: N[]
   return (
     <div className="lab-grid">
       <div className="lab-stage" style={{ height: '74vh', minHeight: 520 }}>
-        <Scene pal={pal} camera={[0, -15, 6]} onPointerMissed={() => setSel(null)}>
+        <Scene pal={pal} camera={[0, -17, 3.5]} onPointerMissed={() => setSel(null)}>
           <lineSegments geometry={lineGeo}><lineBasicMaterial vertexColors transparent opacity={related ? 0.9 : 0.28} /></lineSegments>
           {nodes.filter(visible).map((n) => {
             const on = !related || related.has(n.id);
@@ -81,8 +81,8 @@ export default function NotionMap({ nodes: nodes0, links: links0 }: { nodes: N[]
                   {n.repo === 'maths' ? <sphereGeometry args={[sel === n.id ? 0.26 : 0.16, 16, 12]} /> : <boxGeometry args={sel === n.id ? [0.4, 0.4, 0.4] : [0.26, 0.26, 0.26]} />}
                   <meshStandardMaterial color={sel === n.id ? pal.orange : c} transparent opacity={on ? 1 : 0.15} emissive={sel === n.id ? pal.orange : '#000'} emissiveIntensity={0.3} />
                 </mesh>
-                {(hover === n.id || sel === n.id || (related && on && related.size < 30)) && (
-                  <Html center zIndexRange={[10, 0]} style={{ transform: 'translateY(-16px)', pointerEvents: 'none' }}><span className="lab-label">{n.label.split(' · ')[0]}{hover === n.id || sel === n.id ? ` · ${n.title}` : ''}</span></Html>
+                {on && (
+                  <Html center zIndexRange={[10, 0]} style={{ transform: 'translateY(-14px)', pointerEvents: 'none' }}><span className="lab-label" style={{ fontSize: hover === n.id || sel === n.id ? 13 : 10, fontWeight: hover === n.id || sel === n.id ? 700 : 500, opacity: hover === n.id || sel === n.id || related ? 1 : 0.75 }}>{n.label.split(' · ')[0]}{hover === n.id || sel === n.id ? ` · ${n.title}` : ''}</span></Html>
                 )}
               </group>
             );

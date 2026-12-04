@@ -9,6 +9,7 @@ import rehypeStringify from 'rehype-stringify';
 import { visit } from 'unist-util-visit';
 import { chapters, url } from './data';
 
+const RAW = { ia: 'https://raw.githubusercontent.com/cemah2/workbookIA/main', maths: 'https://raw.githubusercontent.com/cemah2/workbookMaths/main' };
 const GH = { ia: 'https://github.com/cemah2/workbookIA/blob/main', maths: 'https://github.com/cemah2/workbookMaths/blob/main' };
 const dirToPage = new Map<string, string>();
 for (const c of chapters) if (c.kind === 'chapter') dirToPage.set(`${c.repo}:${c.dir}`, url(`chapitres/${c.repo}/${c.slug}/`));
@@ -22,9 +23,18 @@ function resolve(base: string, rel: string) {
   return parts.join('/');
 }
 
-function rehypeLinks(opts: { repo: 'ia' | 'maths'; baseDir: string }) {
+function rehypeLinks(opts: { repo: 'ia' | 'maths'; baseDir: string; slug?: string }) {
   return (tree: any) => {
     visit(tree, 'element', (node: any) => {
+      if (node.tagName === 'img' && node.properties?.src && !/^(https?:|data:)/.test(String(node.properties.src))) {
+        const src = String(node.properties.src);
+        const m = src.match(/^figures\/([^/]+)$/);
+        node.properties.src = m && opts.slug ? url(`wb/${opts.repo}/${opts.slug}/${m[1]}`) : `${RAW[opts.repo]}/${resolve(opts.baseDir, src)}`;
+        node.properties.loading = 'lazy';
+        node.properties['data-zoom'] = '';
+        node.properties.className = ['md-img'];
+        return;
+      }
       if (node.tagName !== 'a' || !node.properties?.href) return;
       const href = String(node.properties.href);
       if (/^(https?:|mailto:|#)/.test(href)) {
@@ -52,23 +62,19 @@ function preprocess(md: string) {
 
 const cache = new Map<string, string>();
 
-export function md(src: string | undefined | null, opts: { repo?: 'ia' | 'maths'; baseDir?: string; inline?: boolean } = {}): string {
+export function md(src: string | undefined | null, opts: { repo?: 'ia' | 'maths'; baseDir?: string; slug?: string; inline?: boolean; lazyMath?: boolean } = {}): string {
   if (!src) return '';
-  const key = `${opts.repo}|${opts.baseDir}|${opts.inline}|${src}`;
+  const key = `${opts.repo}|${opts.baseDir}|${opts.slug}|${opts.inline}|${opts.lazyMath}|${src}`;
   const hit = cache.get(key);
   if (hit) return hit;
-  const proc = unified()
-    .use(remarkParse)
-    .use(remarkGfm)
-    .use(remarkMath)
-    .use(remarkRehype, { allowDangerousHtml: true })
-    .use(rehypeKatex, { strict: false, throwOnError: false, output: 'html' } as any)
-    .use(rehypeLinks, { repo: opts.repo ?? 'ia', baseDir: opts.baseDir ?? '' })
-    .use(rehypeStringify, { allowDangerousHtml: true });
+  // lazyMath: leave the TeX in <code class="math-inline|math-display"> for KaTeX in the browser (long pages).
+  let proc: any = unified().use(remarkParse).use(remarkGfm).use(remarkMath).use(remarkRehype, { allowDangerousHtml: true });
+  if (!opts.lazyMath) proc = proc.use(rehypeKatex, { strict: false, throwOnError: false, output: 'html' } as any);
+  proc = proc.use(rehypeLinks, { repo: opts.repo ?? 'ia', baseDir: opts.baseDir ?? '', slug: opts.slug }).use(rehypeStringify, { allowDangerousHtml: true });
   let html = String(proc.processSync(preprocess(src)));
   if (opts.inline) html = html.replace(/^<p>([\s\S]*)<\/p>\s*$/, '$1');
   cache.set(key, html);
   return html;
 }
 
-export const mdi = (s: string | undefined | null, o: { repo?: 'ia' | 'maths'; baseDir?: string } = {}) => md(s, { ...o, inline: true });
+export const mdi = (s: string | undefined | null, o: { repo?: 'ia' | 'maths'; baseDir?: string; slug?: string; lazyMath?: boolean } = {}) => md(s, { ...o, inline: true });
