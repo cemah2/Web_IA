@@ -77,7 +77,7 @@ function FeatureStack({ acts, pal, focus }: { acts: Act[]; pal: any; focus: numb
       let mx = 1e-6; for (const v of a.data) if (v > mx) mx = v;
       for (let c = 0; c < a.c; c++) {
         const buf = new Uint8Array(a.h * a.w * 4);
-        const lo = new THREE.Color(pal.dark ? '#10173a' : '#f4f6fa'), hi = new THREE.Color(pal.orange), mid = new THREE.Color(pal.blue);
+        const lo = new THREE.Color(pal.dark ? '#10173a' : '#f4f6fa'), hi = new THREE.Color(pal.dark ? '#e9edf8' : '#1b2340'), mid = new THREE.Color(pal.blue);
         for (let i = 0; i < a.h * a.w; i++) {
           const v = Math.min(1, a.data[c * a.h * a.w + i] / mx * 1.6);
           const col = v < 0.5 ? lo.clone().lerp(mid, v * 2) : mid.clone().lerp(hi, (v - 0.5) * 2);
@@ -88,7 +88,7 @@ function FeatureStack({ acts, pal, focus }: { acts: Act[]; pal: any; focus: numb
         const tex = new THREE.DataTexture(buf, a.w, a.h, THREE.RGBAFormat);
         tex.magFilter = THREE.NearestFilter; tex.needsUpdate = true;
         const cx = (c % cols) - (cols - 1) / 2, cy = Math.floor(c / cols) - (rows - 1) / 2;
-        out.push({ tex, pos: [li * 1.7 - 4.2, -cy * gap, cx * gap], size, layer: li });
+        out.push({ tex, pos: [li * 2.3 - 5.75, -cy * gap, cx * gap], size, layer: li });
       }
     });
     return out;
@@ -104,7 +104,7 @@ function FeatureStack({ acts, pal, focus }: { acts: Act[]; pal: any; focus: numb
         </mesh>
       ))}
       {acts.map((_, li) => (
-        <Html key={li} position={[li * 1.7 - 4.2, -(acts[li].c <= 16 ? 1.9 : acts[li].c <= 32 ? 1.5 : 2.4), 0]} center zIndexRange={[5, 0]}><span className="lab-label">{names[li] ?? `couche ${li + 1}`}</span></Html>
+        <Html key={li} position={[li * 2.3 - 5.75, -(acts[li].c <= 16 ? 1.9 : acts[li].c <= 32 ? 1.5 : 2.4), 0]} center zIndexRange={[5, 0]}><span className="lab-label">{names[li] ?? `couche ${li + 1}`}</span></Html>
       ))}
     </group>
   );
@@ -236,7 +236,7 @@ export default function CnnCifar() {
       <div style={{ display: 'grid', gap: '.8rem' }}>
         <Stage height={430} overlay={<>Cartes d'activation après chaque ReLU</>} hint="Glisse pour tourner, molette pour zoomer">
           {result ? (
-            <Scene pal={pal} camera={[-7.5, 3.5, 7.5]} zUp={false} target={[0, 0, 0]}>
+            <Scene pal={pal} camera={[-6.5, 3.2, 8.5]} zUp={false} target={[0, 0, 0]}>
               <group rotation={[0, 0, 0]}><FeatureStack acts={result.acts} pal={pal} focus={focus} /></group>
             </Scene>
           ) : <div className="lab-loading">Chargement du modèle…</div>}

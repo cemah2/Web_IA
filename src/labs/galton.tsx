@@ -74,7 +74,7 @@ export default function Galton() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const W = rect.width, H = rect.height;
     ctx.fillStyle = pal.stage; ctx.fillRect(0, 0, W, H);
-    const top = 30, boardH = H * 0.5, sp = Math.min((W - 40) / (n + 2), boardH / n);
+    const top = 30, boardH = H * 0.5, sp = Math.min((W - 40) / (n + 2), (boardH / n) * 1.5);
     const cx = W / 2, rowH = boardH / (n + 0.5);
     const pegX = (row: number, j: number) => cx + (j - row / 2) * sp;
     // pegs

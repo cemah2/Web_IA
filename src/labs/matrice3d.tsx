@@ -73,7 +73,7 @@ export default function Matrice3D() {
   return (
     <div className="lab-grid">
       <Stage height={560} overlay={<>M(t) = (1 − t)·I + t·A, t = {fr(t)}</>} hint="Glisse pour tourner, molette pour zoomer">
-        <Scene pal={pal} camera={[4.6, -3.8, 3.6]}>
+        <Scene pal={pal} camera={[5.4, -5.8, 4.4]}>
           <Axes pal={pal} size={2.6} />
           {showLattice && <Lattice M={M} color={pal.rule2} opacity={pal.dark ? 0.35 : 0.55} />}
           <group matrixAutoUpdate={false} matrix={m4}>

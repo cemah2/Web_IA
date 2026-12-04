@@ -139,7 +139,7 @@ details > summary { cursor: pointer; }
 
 /* ---------------------------------------------------------------- mise en page */
 .wrap { max-width: 84rem; margin: 0 auto; padding: 0 1.25rem; }
-.page { padding: 2.5rem 0 4rem; }
+.page { padding-top: 2.5rem; padding-bottom: 4rem; }
 .lede { font-size: 1.2rem; line-height: 1.55; color: var(--ink-2); max-width: 62ch; }
 .prose { max-width: var(--measure); }
 .prose > :first-child { margin-top: 0; }

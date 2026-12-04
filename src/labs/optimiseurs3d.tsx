@@ -231,7 +231,7 @@ export default function Optimiseurs3D() {
   return (
     <div className="lab-grid">
       <Stage height={580} overlay={<>Clique sur la surface pour lâcher les billes</>} hint="Glisse pour tourner, molette pour zoomer">
-        <Scene pal={pal} camera={[6.5, -7.5, 6.5]}>
+        <Scene pal={pal} camera={[5.8, -8.6, 8.2]} target={[0, 0, 0.9]}>
           <SurfaceMesh s={s} pal={pal} onPick={(x, y) => { race.setStart([x, y]); setRunning(true); }} />
           {s.min && <mesh position={world(s, ...s.min)}><sphereGeometry args={[0.06, 12, 8]} /><meshBasicMaterial color={pal.margin} /></mesh>}
           <Balls s={s} states={race.states} active={act} pal={pal} params={{ lr, lrA, beta, noise }} running={running} speed={speed} onTick={onTick} labels />
