@@ -6,13 +6,13 @@ import { Btn, Check, Controls, Readout, Slider, Stage, fr, usePalette } from './
 
 const FR = ['avion', 'automobile', 'oiseau', 'chat', 'cerf', 'chien', 'grenouille', 'cheval', 'bateau', 'camion'];
 type Layer = { type: string; cin?: number; cout?: number; k?: number; w?: number; b?: number; in?: number; out?: number; stage?: number };
-type Model = { layers: Layer[]; mean: number[]; std: number[]; classes: string[]; W: Float32Array; metrics: any };
+export type Model = { layers: Layer[]; mean: number[]; std: number[]; classes: string[]; W: Float32Array; metrics: any };
 type Act = { c: number; h: number; w: number; data: Float32Array };
 
 const base = () => (import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/');
 
 /** Forward pass in plain JavaScript: conv 3 × 3 (padding 1, BatchNorm folded), ReLU, max-pool 2, global average, linear. */
-function forward(m: Model, img: Float32Array): { logits: Float32Array; acts: Act[] } {
+export function forward(m: Model, img: Float32Array): { logits: Float32Array; acts: Act[] } {
   let x: Act = { c: 3, h: 32, w: 32, data: img };
   const acts: Act[] = [];
   const W = m.W;
@@ -63,6 +63,12 @@ function forward(m: Model, img: Float32Array): { logits: Float32Array; acts: Act
     }
   }
   return { logits: x.data, acts };
+}
+
+export async function loadModel(): Promise<Model> {
+  const meta = await (await fetch(`${base()}wb/models/cifar_vgg.json`)).json();
+  const buf = await (await fetch(`${base()}wb/models/cifar_vgg.bin`)).arrayBuffer();
+  return { ...meta, W: new Float32Array(buf) };
 }
 
 const softmax = (z: Float32Array) => { const m = Math.max(...z); const e = Array.from(z, (v) => Math.exp(v - m)); const s = e.reduce((a, b) => a + b, 0); return e.map((v) => v / s); };

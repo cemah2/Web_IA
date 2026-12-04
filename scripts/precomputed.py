@@ -74,6 +74,10 @@ def main() -> int:
                    "x0hat": b64(d["x0hat"]), "final": b64(d["final"]), "shape": list(d["xt"].shape)},
                   open(OUT / "reverse.json", "w"), separators=(",", ":"))
         done.append("reverse")
+    p = PRE / "chB7" / "latence_grille.json"
+    if p.exists():
+        (OUT / "latence_b7.json").write_text(p.read_text(encoding="utf-8"), encoding="utf-8")
+        done.append("latence_b7")
     print("précalculés exportés :", ", ".join(done))
     return 0
 

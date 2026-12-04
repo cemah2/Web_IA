@@ -6,9 +6,12 @@ import { md, mdi } from '../lib/md';
 type P = { slug: string; title: string; intro: string; figures: string[]; results: any; runs: Record<string, string>[]; github: string };
 const projects = projectsRaw as P[];
 const LABS: Record<string, [string, string][]> = {
+  partie_1_detecteur_langue: [['detecteur-langue', 'Un détecteur de langue bayésien naïf']],
+  partie_2_california_validation: [['surapprentissage', 'Overfitting : le degré du polynôme'], ['intervalles-confiance', 'Cent intervalles de confiance']],
+  partie_3_revenus: [['roc-seuil', 'Le seuil et la courbe ROC'], ['equite', 'Équité : un seuil, deux groupes'], ['arbre-decision', 'Arbres et forêts']],
   partie_4_mini_framework: [['playground', 'Entraîner un réseau en direct'], ['retropropagation', 'La rétropropagation sur un graphe']],
-  partie_5_classifieur_cifar10: [['cnn-cifar', 'Ton CNN CIFAR-10 dans le navigateur']],
-  partie_6_generatif: [['diffusion', 'La diffusion : du bruit à la forme']],
+  partie_5_classifieur_cifar10: [['cnn-cifar', 'Ton CNN CIFAR-10 dans le navigateur'], ['latence', 'Latence et débit']],
+  partie_6_generatif: [['espace-latent', 'L\'espace latent : AE contre VAE'], ['gan', 'La dynamique d\'un GAN'], ['diffusion', 'La diffusion : du bruit à la forme']],
 };
 const pct = (x: number) => `${(x * 100).toFixed(1).replace('.', ',')} %`;
 function keyFacts(p: P): [string, string][] {

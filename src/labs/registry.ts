@@ -413,6 +413,55 @@ export const labs: Lab[] = [
     predict: 'Si les deux groupes n\'ont pas le même taux de positifs réels, un seuil unique peut-il donner le même taux de sélection et le même rappel ?',
     observe: ['Avec un seul seuil et des scores décalés, le groupe B est moins sélectionné et a un rappel plus faible.', 'Deux seuils permettent d\'égaliser le rappel (égalité des chances), mais la précision diverge.', 'Égaliser le taux de sélection (parité) dégrade le rappel ou la précision d\'un groupe.', 'Quand les taux de base sont égaux et les scores non décalés, toutes les lignes s\'alignent.'],
     explain: 'La **parité démographique** demande $P(\\hat Y = 1 \\mid A) = P(\\hat Y = 1 \\mid B)$, l\'**égalité des chances** des rappels égaux, l\'**égalité des cotes** aussi des taux de faux positifs égaux, le **calibrage** des précisions égales. Quand les taux de base diffèrent, ces critères sont mathématiquement incompatibles (Kleinberg et al., Chouldechova) : le choix est un choix de valeurs.',
+  },
+  // ---------------------------------------------------------------- vague 3 : en direct
+  {
+    slug: 'rag-semantique', title: 'Recherche sémantique en direct (le « R » de RAG)', theme: 'llm', tech: 'ML en direct',
+    summary: 'Un vrai modèle d\'embeddings de phrases tourne dans ton navigateur : il retrouve les passages de Holmes et Verne les plus proches de ta question.',
+    chapters: ['ia-b4', 'ia-b11', 'ia-b2', 'maths-mb4'],
+    predict: 'Une question en français retrouvera-t-elle des passages anglais avec le modèle MiniLM anglais ?',
+    observe: ['Les passages trouvés partagent le sens de la question, pas forcément ses mots.', 'Le modèle anglais retrouve mal les passages de Verne ; le multilingue relie les deux langues.', 'Dans la vue 3D, les deux romans forment deux nuages : la langue domine la géométrie.', 'Un cosinus de 0,5 n\'est pas « 50 % de pertinence » : seul le classement compte.'],
+    explain: 'Un modèle d\'**embeddings de phrases** (ici MiniLM, un petit Transformer) transforme chaque texte en un vecteur unitaire ; deux textes de sens voisin ont un grand **cosinus**. Un **RAG** indexe ainsi des documents découpés en morceaux, retrouve les $k$ plus proches de la question, puis les donne à un LLM comme contexte. Le modèle s\'exécute dans le navigateur avec Transformers.js (ONNX Runtime, WebGPU ou WebAssembly).',
+  },
+  {
+    slug: 'sql', title: 'SQL en direct sur la base du chapitre B10', theme: 'eval', tech: 'ML en direct',
+    summary: 'La base SQLite de workbookIA (manchots, logements, commandes, événements, textes) interrogée dans ton navigateur.',
+    chapters: ['ia-b10', 'ia-12', 'ia-29'],
+    predict: 'Combien de manchots n\'ont pas de sexe renseigné ? Une requête suffit pour le savoir.',
+    observe: ['GROUP BY réduit chaque groupe à une ligne ; les colonnes non agrégées doivent être dans le GROUP BY.', 'Une jointure sur une clé mal choisie multiplie les lignes : vérifie les comptes avant et après.', 'Les fonctions fenêtres (ROW_NUMBER, AVG OVER) calculent par groupe sans réduire les lignes.', 'NULL n\'est égal à rien, pas même à NULL : on teste IS NULL.'],
+    explain: 'Avant le modèle, la donnée : sélectionner (`SELECT … WHERE`), agréger (`GROUP BY`), joindre (`JOIN … USING`), fenêtrer (`OVER (PARTITION BY …)`), factoriser (`WITH`). La base est chargée en entier dans le navigateur avec sql.js, SQLite compilé en WebAssembly : rien ne part sur un serveur.',
+  },
+  {
+    slug: 'python', title: 'Python et NumPy dans le navigateur', theme: 'eval', tech: 'ML en direct',
+    summary: 'Exécuter du NumPy sans rien installer : softmax stable, vérification de gradient, moindres carrés, SVD, k-means.',
+    chapters: ['ia-0a', 'ia-0b', 'ia-18', 'maths-r0'],
+    predict: 'Sans soustraire le maximum, que donne softmax([2, 1, 0.1, 1000]) en flottants ?',
+    observe: ['Soustraire le maximum ne change pas le softmax mais évite le débordement de exp.', 'La vérification par différences centrées donne un écart relatif de l\'ordre de 1e−10 quand le gradient est juste.', 'Les équations normales donnent un résidu orthogonal aux colonnes : Xᵀr ≈ 0.', 'L\'erreur de l\'approximation de rang 1 est la deuxième valeur singulière.'],
+    explain: 'Pyodide est CPython compilé en WebAssembly, avec NumPy. C\'est pratique pour essayer une idée ; pour le cours, travaille dans les notebooks des dépôts (Colab ou local), où `wb.check` et les tests `pytest` vérifient ton code.',
+  },
+  {
+    slug: 'detecteur-langue', title: 'Un détecteur de langue bayésien naïf', theme: 'ml', tech: 'ML en direct',
+    summary: 'Chaque trigramme de caractères vote pour le français ou l\'anglais ; la règle de Bayes fait le total, comme au mini-projet MP1.',
+    chapters: ['ia-4', 'ia-6', 'maths-m04', 'ia-13'],
+    predict: 'Pour le mot isolé « Chat », le modèle hésitera-t-il ? Et pour « Le weekend, je fais du jogging » ?',
+    observe: ['Les trigrammes comme « ·le » ou « ent » votent français, « ·th » ou « ing » anglais.', 'Un mot court donne peu de trigrammes : la décision est fragile.', 'Les emprunts (« weekend », « jogging ») tirent vers l\'anglais sans renverser une phrase française.', 'Le lissage α évite qu\'un trigramme jamais vu donne une probabilité nulle.'],
+    explain: 'Le classifieur bayésien naïf suppose les trigrammes indépendants sachant la langue : $\\log P(\\text{langue} \\mid \\text{texte}) = \\log P(\\text{langue}) + \\sum_t \\log P(t \\mid \\text{langue}) + C$. Les probabilités sont des fréquences lissées : $P(t \\mid \\ell) = \\frac{n_\\ell(t) + \\alpha}{N_\\ell + \\alpha V}$ (Laplace). C\'est le modèle du mini-projet MP1, ici appris sur deux romans du domaine public.',
+  },
+  {
+    slug: 'cartpole', title: 'CartPole appris en direct par gradient de politique', theme: 'rl', tech: 'ML en direct',
+    summary: 'Une politique linéaire apprend à tenir un bâton en équilibre par REINFORCE ; tu peux aussi essayer au clavier.',
+    chapters: ['ia-b8', 'maths-mb8', 'ia-26', 'maths-m26'],
+    predict: 'Combien d\'épisodes faut-il à REINFORCE pour tenir 200 pas ? Et toi, au clavier, combien de secondes tiens-tu ?',
+    observe: ['Au début, les épisodes durent une vingtaine de pas : la politique est aléatoire.', 'La durée moyenne grimpe par paliers, avec des rechutes : le gradient de politique est bruité.', 'Un learning rate trop grand fait osciller l\'apprentissage ; trop petit, il stagne.', 'Les poids de θ sur l\'angle et la vitesse angulaire deviennent les plus grands : c\'est ce qui compte pour tenir le bâton.'],
+    explain: 'La politique pousse à droite avec la probabilité $\\pi_\\theta(\\text{droite} \\mid s) = \\sigma(\\boldsymbol{\\theta}\\cdot s)$. Le **théorème du gradient de politique** donne $\\nabla J(\\boldsymbol\\theta) = \\mathbb{E}\\big[\\sum_t \\nabla\\log\\pi_\\theta(a_t \\mid s_t)\\,(G_t - b)\\big]$ ; **REINFORCE** l\'estime sur des épisodes entiers. Soustraire une ligne de base $b$ (ici, les retours normalisés de l\'épisode) ne change pas l\'espérance mais réduit la variance.',
+  },
+  {
+    slug: 'latence', title: 'Latence et débit : ton modèle en production', theme: 'eval', tech: 'ML en direct',
+    summary: 'Le CNN du MP5 mesuré dans ton navigateur selon la taille du batch, face aux mesures PyTorch du chapitre B7.',
+    chapters: ['ia-b7', 'ia-24', 'ia-21'],
+    predict: 'Passer d\'un batch de 1 à un batch de 16 divise-t-il le temps par image ?',
+    observe: ['Côté PyTorch, le débit augmente avec le batch puis plafonne : le matériel est saturé.', 'Côté JavaScript, le débit reste plat : les images sont traitées une par une.', 'La latence p95 est toujours au-dessus de la p50 : c\'est elle qu\'on promet dans un contrat de service.', 'Un plus gros batch améliore le débit mais allonge l\'attente de chaque requête.'],
+    explain: 'La **latence** est le temps d\'une requête (on suit ses quantiles p50 et p95), le **débit** le nombre d\'exemples traités par seconde. Grouper en batch amortit les coûts fixes et exploite le parallélisme, au prix d\'une latence plus grande. Le chapitre B7 mesure ce compromis pour servir un modèle ; les valeurs de référence viennent de ses calculs précalculés.',
   }
 
 ];

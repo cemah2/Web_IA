@@ -44,4 +44,10 @@ export const loaders: Record<string, L> = {
   bpe: () => import('./bpe'),
   lora: () => import('./lora'),
   equite: () => import('./equite'),
+  'rag-semantique': () => import('./rag'),
+  sql: () => import('./sql'),
+  python: () => import('./python'),
+  'detecteur-langue': () => import('./langid'),
+  cartpole: () => import('./cartpole'),
+  latence: () => import('./latence'),
 };
