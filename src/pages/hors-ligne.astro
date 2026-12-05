@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Offline from '../components/Offline.tsx';
+import { url } from '../lib/data';
+
+const labsNeedingNetwork = [
+  { title: 'Python et NumPy dans le navigateur', url: url('labs/python/'), what: 'Python (Pyodide, environ 15 Mo) se télécharge à la première ouverture, puis reste disponible hors ligne.' },
+  { title: 'scikit-learn en vrai', url: url('labs/scikit-learn/'), what: 'même chose, avec scikit-learn en plus (environ 30 Mo la première fois).' },
+  { title: 'Recherche sémantique en direct', url: url('labs/rag-semantique/'), what: 'le modèle de langue vient du Hugging Face Hub à la première utilisation ; le navigateur le garde ensuite.' },
+];
+---
+<Base title="Hors ligne" section="hors-ligne" description="Garder l'Atlas sur son appareil : pages enregistrées, copie complète du site à télécharger, installation comme application.">
+  <div class="wrap page">
+    <h1>Utiliser l'Atlas hors ligne</h1>
+    <p class="lede">Le site peut fonctionner sans connexion : les pages ouvertes sont gardées au fur et à mesure, et tu peux aussi télécharger tout le site en une fois.</p>
+    <Offline client:only="react" base={url('')} labsNeedingNetwork={labsNeedingNetwork} />
+  </div>
+</Base>
+<style is:global>
+  .off { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin-top: 1.5rem; align-items: start; }
+  @media (max-width: 860px) { .off { grid-template-columns: 1fr; } }
+  .off-block { background: var(--paper-2); border: 1px solid var(--rule); border-radius: var(--radius-m); padding: 1rem 1.1rem; }
+  .off-block h2 { font-size: 1.25rem; margin: 0 0 .7rem; }
+  .off-block p { margin: 0 0 .7rem; }
+  .off-check { display: flex; gap: .55rem; align-items: flex-start; margin: .4rem 0 .8rem; cursor: pointer; }
+  .off-check input { margin-top: .25rem; accent-color: var(--aqua); }
+  .off-state { font-variant-numeric: tabular-nums; }
+  .off-progress .pg-track { height: 9px; background: var(--paper-3); border-radius: 5px; overflow: hidden; margin: .4rem 0; }
+  .off-progress .pg-track i { display: block; height: 100%; background: var(--aqua); transition: width .3s; }
+  .off-progress .small { font-variant-numeric: tabular-nums; }
+  .off-msg { border-left: 3px solid var(--aqua); padding-left: .7rem; }
+  .off-warn { border-left: 3px solid var(--bad); padding-left: .7rem; }
+  .off-list { margin: 0 0 .7rem; padding-left: 1.1rem; }
+  .off-list li { margin: .3rem 0; }
+</style>

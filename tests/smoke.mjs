@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Checks the built site (dist/) before it is published: every page and every lab opens without a JavaScript error,
-// the 3D labs really draw something, and no internal link points to a missing file.
+// the 3D labs really draw something, no internal link points to a missing file, and the site works offline.
 // Usage: node tests/smoke.mjs [--only slug1,slug2] — exit code 1 on any failure, so the deployment stops.
 import { createServer } from 'node:http';
 import { readFile, stat, readdir } from 'node:fs/promises';
@@ -97,12 +97,51 @@ async function checkPage(browser, origin, path, lab) {
   await page.close();
 }
 
+/** Offline: a visited lab reopens without network, an unknown page shows the fallback, the full copy downloads. */
+async function checkOffline(browser, origin) {
+  for (const f of ['sw.js', 'offline-pack.json']) if (!existsSync(join(DIST, f))) return fail('hors ligne', `${f} absent (node scripts/pwa.mjs)`);
+  const pack = JSON.parse(await readFile(join(DIST, 'offline-pack.json'), 'utf8'));
+  for (const g of Object.values(pack.groups)) for (const [p] of g.files) {
+    const f = p === '' || p.endsWith('/') ? join(DIST, p, 'index.html') : join(DIST, p);
+    if (!existsSync(f)) fail('hors ligne', `${p} est dans la copie mais absent du site`);
+  }
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  const step = async (what, fn) => { try { await fn(); } catch (e) { fail('hors ligne', `${what} : ${String(e.message ?? e).split('\n')[0]}`); } };
+  await step('installation', async () => {
+    await page.goto(origin + BASE, { waitUntil: 'networkidle' });
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+    await page.goto(origin + BASE + 'labs/knn/', { waitUntil: 'networkidle' });
+  });
+  await ctx.setOffline(true);
+  await step('lab déjà ouvert, sans réseau', async () => {
+    await page.goto(origin + BASE + 'labs/knn/', { waitUntil: 'load' });
+    await page.waitForSelector('.lab-root canvas', { timeout: 15_000 });
+  });
+  await step('page jamais ouverte, sans réseau', async () => {
+    await page.goto(origin + BASE + 'glossaire/', { waitUntil: 'load' });
+    if (!/Pas de connexion/.test(await page.title())) throw new Error(`titre « ${await page.title()} » au lieu de la page de secours`);
+  });
+  await ctx.setOffline(false);
+  await step('copie complète', async () => {
+    await page.goto(origin + BASE + 'hors-ligne/', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Télécharger tout le site' }).click();
+    await page.getByText('La copie hors ligne est complète').waitFor({ timeout: 120_000 });
+    await ctx.setOffline(true);
+    await page.goto(origin + BASE + 'chapitres/maths/m12d/', { waitUntil: 'load' });
+    if (/Pas de connexion/.test(await page.title())) throw new Error('un chapitre de la copie ne s\'ouvre pas sans réseau');
+  });
+  await ctx.close();
+  console.log('hors ligne vérifié');
+}
+
 const server = await serve();
 const origin = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const t0 = Date.now();
 if (!only) await checkLinks();
 if (!existsSync(join(DIST, 'pagefind', 'pagefind.js'))) fail('recherche', 'index Pagefind absent');
+if (!only) await checkOffline(browser, origin);
 
 const labsDir = join(DIST, 'labs');
 const slugs = (await readdir(labsDir, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name).filter((s) => !only || only.includes(s));
@@ -110,7 +149,7 @@ const techs = Object.fromEntries(await Promise.all(slugs.map(async (s) => {
   const html = await readFile(join(labsDir, s, 'index.html'), 'utf8');
   return [s, html.match(/data-tech="([^"]+)"/)?.[1] ?? '2D'];
 })));
-const pages = only ? [] : ['', 'parcours/', 'chapitres/', 'chapitres/ia/1/', 'chapitres/maths/m12d/', 'labs/', 'explorateurs/', 'carte/', 'glossaire/', 'formulaire/', 'revision/', 'projets/', 'progression/', 'a-propos/']
+const pages = only ? [] : ['', 'parcours/', 'chapitres/', 'chapitres/ia/1/', 'chapitres/maths/m12d/', 'labs/', 'explorateurs/', 'carte/', 'glossaire/', 'formulaire/', 'revision/', 'projets/', 'progression/', 'a-propos/', 'hors-ligne/', 'pas-de-connexion/']
   .filter((p) => existsSync(join(DIST, p, 'index.html')));
 const jobs = [...pages.map((p) => [p, null]), ...slugs.map((s) => [`labs/${s}/`, techs[s]])];
 let next = 0;

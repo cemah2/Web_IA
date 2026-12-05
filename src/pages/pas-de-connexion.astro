@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import { chapters, chapterUrl, url } from '../lib/data';
+import { labs } from '../labs/registry';
+
+// Shown by the service worker when there is no connection and the page was never saved.
+const groups = [
+  { title: 'Pages principales', items: [
+    ['', 'Accueil'], ['parcours/', 'Parcours'], ['chapitres/', 'Chapitres'], ['labs/', 'Labs'], ['explorateurs/', 'Explorateurs'],
+    ['carte/', 'Carte des notions'], ['glossaire/', 'Glossaire'], ['formulaire/', 'Formulaire'], ['revision/', 'Flashcards'],
+    ['projets/', 'Projets'], ['progression/', 'Ma progression'], ['hors-ligne/', 'Hors ligne'],
+  ].map(([p, t]) => ({ url: url(p), title: t })) },
+  { title: 'Labs', items: labs.map((l) => ({ url: url(`labs/${l.slug}/`), title: l.title })) },
+  { title: 'Chapitres de workbookIA', items: chapters.filter((c) => c.repo === 'ia').sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999)).map((c) => ({ url: chapterUrl(c), title: c.title })) },
+  { title: 'Chapitres de workbookMaths', items: chapters.filter((c) => c.repo === 'maths').sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999)).map((c) => ({ url: chapterUrl(c), title: c.title })) },
+];
+---
+<Base title="Pas de connexion" noindex>
+  <div class="wrap page nc">
+    <h1>Pas de connexion</h1>
+    <p class="lede" id="nc-what">Cette page n'a pas encore été gardée sur cet appareil, et il faut une connexion pour l'ouvrir.</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="nc-retry">Réessayer</button>
+      <a class="btn btn-ghost" href={url('hors-ligne/')}>Tout garder pour la prochaine fois</a>
+    </div>
+    <h2>Disponible sans connexion</h2>
+    <div id="nc-list"><p class="muted">Recherche des pages gardées…</p></div>
+  </div>
+  <script is:inline type="application/json" id="nc-data" set:html={JSON.stringify(groups)} />
+  <script is:inline>
+    (async () => {
+      document.getElementById('nc-retry').addEventListener('click', () => location.reload());
+      const groups = JSON.parse(document.getElementById('nc-data').textContent);
+      const titles = new Map(groups.flatMap((g) => g.items.map((i) => [i.url, i.title])));
+      const here = location.pathname.replace(/\/?$/, '/');
+      if (titles.has(here) && !here.endsWith('/pas-de-connexion/')) {
+        document.getElementById('nc-what').textContent = `« ${titles.get(here)} » n'a pas encore été gardée sur cet appareil, et il faut une connexion pour l'ouvrir.`;
+      }
+      const box = document.getElementById('nc-list');
+      let saved = new Set();
+      try { saved = new Set((await (await caches.open('atlas-pages')).keys()).map((r) => new URL(r.url).pathname)); } catch {}
+      box.textContent = '';
+      let n = 0;
+      for (const g of groups) {
+        const items = g.items.filter((i) => saved.has(i.url));
+        if (!items.length) continue;
+        n += items.length;
+        const h = document.createElement('h3'); h.textContent = `${g.title} (${items.length})`; box.append(h);
+        const ul = document.createElement('ul'); ul.className = items.length > 6 ? 'nc-ul nc-many' : 'nc-ul';
+        for (const i of items) { const li = document.createElement('li'); const a = document.createElement('a'); a.href = i.url; a.textContent = i.title; li.append(a); ul.append(li); }
+        box.append(ul);
+      }
+      if (!n) { const p = document.createElement('p'); p.textContent = 'Aucune page n\'est encore gardée sur cet appareil.'; box.append(p); }
+    })();
+  </script>
+</Base>
+<style>
+  .nc h2 { margin-top: 2rem; }
+  .nc :global(h3) { font-size: 1.05rem; margin: 1.2rem 0 .4rem; }
+  .nc :global(.nc-ul) { padding-left: 1.1rem; margin: 0; }
+  .nc :global(.nc-many) { columns: 2 18rem; column-gap: 2rem; }
+  .nc :global(.nc-ul li) { margin: .2rem 0; break-inside: avoid; }
+</style>

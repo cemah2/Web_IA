@@ -27,6 +27,8 @@ const fullTitle = title === 'Accueil' ? 'Atlas · workbookIA et workbookMaths' :
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
   <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+  <link rel="manifest" href={url('manifest.webmanifest')} />
+  <link rel="apple-touch-icon" href={url('icons/apple-touch-icon.png')} />
   <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0f1530" media="(prefers-color-scheme: dark)" />
   {noindex && <meta name="robots" content="noindex" />}
@@ -75,6 +77,7 @@ const fullTitle = title === 'Accueil' ? 'Atlas · workbookIA et workbookMaths' :
       </div>
       <div class="small">
         <p><a href={url('progression/')}>Ma progression</a></p>
+        <p><a href={url('hors-ligne/')}>Utiliser hors ligne</a></p>
         <p><a href={url('a-propos/')}>À propos et crédits</a></p>
         <p><a href="https://github.com/cemah2/Web_IA" target="_blank" rel="noopener">Code du site</a></p>
       </div>
@@ -106,5 +109,12 @@ const fullTitle = title === 'Accueil' ? 'Atlas · workbookIA et workbookMaths' :
       dlg?.addEventListener('click', () => dlg.close());
     })();
   </script>
+  {import.meta.env.PROD && (
+    <script is:inline define:vars={{ sw: url('sw.js'), scope: url('') }}>
+      // Offline: the service worker keeps the pages you open (see /hors-ligne/).
+      if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register(sw, { scope }).catch(() => {}));
+      addEventListener('beforeinstallprompt', (e) => { window.__atlasInstall = e; dispatchEvent(new Event('atlas-installable')); });
+    </script>
+  )}
 </body>
 </html>

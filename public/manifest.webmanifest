@@ -1,0 +1,25 @@
+{
+  "name": "Atlas des workbooks",
+  "short_name": "Atlas",
+  "description": "Les maths et le machine learning de workbookIA et workbookMaths, à manipuler : chapitres résumés, labs 3D et simulations.",
+  "lang": "fr",
+  "dir": "ltr",
+  "id": "/Web_IA/",
+  "start_url": "/Web_IA/",
+  "scope": "/Web_IA/",
+  "display": "standalone",
+  "background_color": "#f6f8fb",
+  "theme_color": "#f6f8fb",
+  "categories": ["education"],
+  "icons": [
+    { "src": "/Web_IA/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/Web_IA/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/Web_IA/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/Web_IA/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Labs", "url": "/Web_IA/labs/", "icons": [{ "src": "/Web_IA/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Flashcards", "url": "/Web_IA/revision/", "icons": [{ "src": "/Web_IA/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Ma progression", "url": "/Web_IA/progression/", "icons": [{ "src": "/Web_IA/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

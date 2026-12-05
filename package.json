@@ -7,9 +7,9 @@
     "test": "node tests/smoke.mjs",
     "data": "python3 scripts/extract.py && python3 scripts/convert_cifar.py && python3 scripts/embeddings.py && python3 scripts/precomputed.py && python3 scripts/texts.py && python3 scripts/labdata.py",
     "dev": "astro dev",
-    "build": "astro build && pagefind --site dist",
+    "build": "astro build && pagefind --site dist && node scripts/pwa.mjs",
     "preview": "astro preview",
-    "all": "npm run data && astro build && pagefind --site dist"
+    "all": "npm run data && npm run build"
   },
   "repository": {
     "type": "git",

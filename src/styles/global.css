@@ -223,6 +223,7 @@ dialog.zoom p { margin: 0; padding: .7rem 1rem; color: #1b2340; font-size: .9rem
 
 .site-footer { border-top: 1px solid var(--rule); color: var(--ink-2); font-size: .88rem; padding: 2rem 0 3rem; margin-top: 3rem; }
 .site-footer .cols { display: flex; gap: 2rem; flex-wrap: wrap; justify-content: space-between; }
+.site-footer .cols > div:first-child { flex: 1 1 30rem; max-width: 72ch; }
 
 /* ---------------------------------------------------------------- labs */
 .lab-stage { position: relative; border: 1px solid var(--rule); border-radius: var(--radius-m); background: var(--stage); overflow: hidden; min-height: 28rem; }
