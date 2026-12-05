@@ -9,7 +9,7 @@ Une vitrine interactive pour deux cours en français, à faire seul :
 - **91 pages de chapitre** générées depuis les dépôts : l'essentiel en dix lignes, les images mentales, les figures et
   animations, les prérequis, les notions, et un lien vers la fiche complète.
 - **Un parcours unique** : avant chaque chapitre d'IA, les chapitres de maths qui le préparent.
-- **58 labs**, de la remise à niveau (flottants, systèmes, fonctions, Σ, suites, exp et log) aux LLM : simulations 3D,
+- **64 labs**, de la remise à niveau (flottants, systèmes, fonctions, Σ, suites, exp et log) aux LLM : simulations 3D,
   modèles qui apprennent en direct dans le navigateur (MLP, CNN CIFAR-10 du MP5, REINFORCE sur CartPole, transfer
   learning sur les features du VGG), un vrai modèle d'embeddings (Transformers.js), SQL (sql.js), Python et
   scikit-learn (Pyodide).

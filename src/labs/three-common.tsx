@@ -1,6 +1,7 @@
-import { Canvas } from '@react-three/fiber';
-import { Html, Line, OrbitControls } from '@react-three/drei';
-import { useMemo, useState, type ReactNode } from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
+import { Html as DreiHtml, Line, OrbitControls } from '@react-three/drei';
+import type { ComponentProps } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import * as THREE from 'three';
 import type { Palette } from './ui';
 
@@ -70,7 +71,7 @@ export function Arrow({ to, from = [0, 0, 0], color, width = 3, head = 0.12, lab
         <coneGeometry args={[head * 0.42, Math.min(head, len), 16]} />
         <meshBasicMaterial color={color} transparent opacity={opacity} />
       </mesh>
-      {label && (
+      {label !== undefined && label !== null && (
         <Html position={to} center style={{ transform: 'translate(14px,-12px)' }} zIndexRange={[10, 0]}>
           <span className="lab-label">{label}</span>
         </Html>
@@ -125,4 +126,25 @@ export function seq(t: number): THREE.Color {
   t = Math.max(0, Math.min(0.9999, t)) * (stops.length - 1);
   const i = Math.floor(t);
   return new THREE.Color(stops[i]).lerp(new THREE.Color(stops[i + 1]), t - i);
+}
+
+/**
+ * drei's Html, mounted one frame late. On the first commit of a Canvas, the canvas is not yet inside its container,
+ * so the first Html of a scene found no parent and never showed (the x-axis label of every 3D lab was missing).
+ */
+export function Html(props: ComponentProps<typeof DreiHtml>) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => { const id = requestAnimationFrame(() => setReady(true)); return () => cancelAnimationFrame(id); }, []);
+  return ready ? <DreiHtml {...props} /> : null;
+}
+
+/** Move the camera and the orbit target when they change (the Canvas camera prop is only read once). */
+export function FrameCamera({ position, target }: { position: [number, number, number]; target: [number, number, number] }) {
+  const camera = useThree((st) => st.camera);
+  const controls = useThree((st) => st.controls) as any;
+  useEffect(() => {
+    camera.position.set(...position);
+    if (controls?.target) { controls.target.set(...target); controls.update(); } else camera.lookAt(...target);
+  }, [camera, controls, ...position, ...target]);
+  return null;
 }

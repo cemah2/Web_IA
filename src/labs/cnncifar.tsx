@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Html } from '@react-three/drei';
-import { Scene } from './three-common';
+import { Html, Scene } from './three-common';
 import { Btn, Check, Controls, Readout, Slider, Stage, fr, usePalette } from './ui';
 
 const FR = ['avion', 'automobile', 'oiseau', 'chat', 'cerf', 'chien', 'grenouille', 'cheval', 'bateau', 'camion'];

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
-import { Html, Line } from '@react-three/drei';
-import { Scene, seq, hasWebGL } from './three-common';
+import { Line } from '@react-three/drei';
+import { Html, Scene, hasWebGL, seq } from './three-common';
 import { Btn, Check, Controls, Readout, Select, Slider, Stage, fr, rng, usePalette, type Palette } from './ui';
 
 export type Surface = {

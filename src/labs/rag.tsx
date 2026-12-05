@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Html } from '@react-three/drei';
-import { Scene } from './three-common';
+import { Html, Scene } from './three-common';
 import { Btn, Controls, Readout, Seg, Stage, fr, usePalette } from './ui';
 import { base } from './pre';
 

@@ -61,4 +61,10 @@ export const loaders: Record<string, L> = {
   'regles-ou-apprentissage': () => import('./regles'),
   'transfer-learning': () => import('./transfert'),
   'scikit-learn': () => import('./sklearn'),
+  'tests-statistiques': () => import('./tests'),
+  shapley: () => import('./shapley'),
+  tenseurs: () => import('./tenseurs'),
+  'integrales-densites': () => import('./integrales'),
+  'modele-de-langue': () => import('./langue'),
+  'lstm-memoire': () => import('./lstm'),
 };

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
-import { Html, Line } from '@react-three/drei';
-import { Scene } from './three-common';
+import { Line } from '@react-three/drei';
+import { Html, Scene } from './three-common';
 import { Controls, Readout, Seg, Slider, Stage, fr, usePalette } from './ui';
 
 type Data = { title: string; words: string[]; freq: number[]; xyz: [number, number, number][]; vec: number[][] };

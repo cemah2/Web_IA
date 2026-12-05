@@ -272,3 +272,4 @@ dialog.zoom p { margin: 0; padding: .7rem 1rem; color: #1b2340; font-size: .9rem
 .ctl select { width: 100%; min-width: 0; }
 @media (max-width: 600px) { .tag { white-space: normal; border-radius: .7rem; } }
 .ctl select.inline { width: auto; }
+.lab-label:empty { display: none; }
