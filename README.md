@@ -33,7 +33,15 @@ npx astro build && npx pagefind --site dist
 ```
 
 Le workflow `.github/workflows/deploy.yml` reconstruit et publie le site sur GitHub Pages à chaque push et chaque nuit,
-pour suivre les mises à jour des workbooks.
+pour suivre les mises à jour des workbooks. Avant de publier, il lance `npm test` (`tests/smoke.mjs`) : chaque page et
+chaque lab s'ouvre sans erreur JavaScript, les scènes 3D dessinent quelque chose (WebGL logiciel), aucun lien interne
+n'est cassé. Si un test échoue, rien n'est publié et la version précédente reste en ligne. Il vérifie aussi
+(`scripts/check_transfer.py`) que les features du lab de transfer learning correspondent toujours au modèle du MP5, et
+les recalcule sinon.
+
+```bash
+npm run build && npm test          # en local : npx playwright install chromium la première fois
+```
 
 | Dossier | Contenu |
 |---|---|

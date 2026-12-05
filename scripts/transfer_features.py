@@ -17,6 +17,7 @@ The transforms are reproduced exactly by the lab (src/labs/transfert.tsx) to dra
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import sys
@@ -28,6 +29,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "public" / "wb" / "models"
+CHECKPOINT = ROOT / "workbooks" / "workbookIA" / "projets" / "partie_5_classifieur_cifar10" / "solution" / "model.pt"
 OUT = ROOT / "public" / "samples"
 PER_CLASS = 40
 START = 1000  # skip the first test images (the CNN lab shows some of them)
@@ -162,6 +164,7 @@ def main(parquet: str) -> None:
     (OUT / "cifar_transfer.json").write_text(json.dumps({
         "source": "CIFAR-10, jeu de test (Krizhevsky, 2009), images "
                   f"{START} et suivantes, {PER_CLASS} par classe ; features du VGG du mini-projet MP5 (workbookIA)",
+        "model_sha256": hashlib.sha256(CHECKPOINT.read_bytes()).hexdigest(),
         "per_class": PER_CLASS, "cols": 20, "dims": [16, 32, 64], "labels": labels, "test_index": order,
         "conditions": conds}, separators=(",", ":")), encoding="utf-8")
 

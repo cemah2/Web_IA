@@ -22,7 +22,7 @@ const same = labs.filter((l) => l.theme === lab.theme && l.slug !== lab.slug);
       {chs.map((c) => <a class={`tag ${c!.repo}`} href={chapterUrl(c!)}><span class={`dot ${c!.repo}`}></span>{c!.id} · {c!.title}</a>)}
     </div>
     <Predict client:load slug={lab.slug} question={lab.predict} />
-    <div class="lab-root">
+    <div class="lab-root" data-slug={lab.slug} data-tech={lab.tech}>
       <LabHost client:only="react" slug={lab.slug}>
         <div class="lab-loading" slot="fallback">Chargement du lab…</div>
       </LabHost>

@@ -39,10 +39,16 @@ jobs:
           npm ci
       - name: Extraire les données des workbooks
         run: npm run data
+      - name: Vérifier que le lab de transfer learning suit le modèle du MP5
+        run: python3 scripts/check_transfer.py --regenerate
       - name: Construire le site et l'index de recherche
         run: |
           npx astro build
           npx pagefind --site dist
+      - name: Tester le site avant de le publier (pages, labs, rendu 3D, liens)
+        run: |
+          npx playwright install --with-deps chromium
+          node tests/smoke.mjs
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
