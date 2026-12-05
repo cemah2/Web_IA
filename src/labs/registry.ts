@@ -1,6 +1,6 @@
 // Catalogue of the interactive labs. Metadata only (static pages, search); components are in ./loaders.ts.
 
-export type Theme = 'algebre' | 'analyse' | 'probas' | 'ml' | 'reseaux' | 'archi' | 'generatif' | 'rl' | 'llm' | 'eval';
+export type Theme = 'bases' | 'algebre' | 'analyse' | 'probas' | 'ml' | 'reseaux' | 'archi' | 'generatif' | 'rl' | 'llm' | 'eval';
 
 export interface Lab {
   slug: string;
@@ -16,6 +16,7 @@ export interface Lab {
 }
 
 export const THEMES: Record<Theme, { title: string; blurb: string }> = {
+  bases: { title: 'Remise à niveau', blurb: 'Nombres, équations, fonctions, logique, suites, exponentielle : les bases du lycée, en images.' },
   algebre: { title: 'Algèbre linéaire et géométrie', blurb: 'Matrices, valeurs propres, SVD, projections : voir ce que fait une matrice.' },
   analyse: { title: 'Analyse et optimisation', blurb: 'Dérivées, gradients, surfaces, et les algorithmes qui les descendent.' },
   probas: { title: 'Probabilités et statistiques', blurb: 'Le hasard, les lois, l\'estimation et ce qu\'on peut en conclure.' },
@@ -462,7 +463,159 @@ export const labs: Lab[] = [
     predict: 'Passer d\'un batch de 1 à un batch de 16 divise-t-il le temps par image ?',
     observe: ['Côté PyTorch, le débit augmente avec le batch puis plafonne : le matériel est saturé.', 'Côté JavaScript, le débit reste plat : les images sont traitées une par une.', 'La latence p95 est toujours au-dessus de la p50 : c\'est elle qu\'on promet dans un contrat de service.', 'Un plus gros batch améliore le débit mais allonge l\'attente de chaque requête.'],
     explain: 'La **latence** est le temps d\'une requête (on suit ses quantiles p50 et p95), le **débit** le nombre d\'exemples traités par seconde. Grouper en batch amortit les coûts fixes et exploite le parallélisme, au prix d\'une latence plus grande. Le chapitre B7 mesure ce compromis pour servir un modèle ; les valeurs de référence viennent de ses calculs précalculés.',
-  }
+  },
+  {
+    slug: 'nombres-flottants', title: 'Ce que stocke vraiment un nombre flottant', theme: 'bases', tech: '2D',
+    summary: 'Les bits du signe, de l\'exposant et de la mantisse, en float32, float16, bfloat16 et FP8 ; l\'arrondi, la plage et la précision.',
+    chapters: ['maths-r1', 'ia-0a', 'ia-24', 'ia-b7', 'maths-m05a'],
+    predict: 'En float16, que vaut la somme de 0,1 ajouté 10 000 fois ? Plus, moins ou exactement 1 000 ?',
+    observe: [
+      '0,1 n\'a pas d\'écriture finie en binaire : la valeur stockée est un peu au-dessus ou un peu en dessous.',
+      'En float16, la somme de 0,1 cale vers 256 : à partir de là, 0,1 est plus petit que la moitié de l\'écart entre deux voisins.',
+      'Le bfloat16 va aussi loin que le float32 (même exposant) mais garde moins de 3 chiffres significatifs.',
+      'Sur la carte, chaque format est une bande : sa largeur est la plage, sa hauteur l\'écart relatif entre voisins.',
+      'Bascule le premier bit de l\'exposant : la valeur est multipliée ou divisée par une énorme puissance de 2.',
+    ],
+    explain: 'Un flottant normal vaut $(-1)^s \\times 1{,}m_2 \\times 2^{e - \\text{biais}}$ : c\'est la notation scientifique, en base 2. Les $M$ bits de mantisse fixent la **précision relative** (l\'écart après 1 vaut $\\varepsilon = 2^{-M}$), les $E$ bits d\'exposant fixent la **plage**. Tout résultat est arrondi au plus proche représentable : l\'erreur relative ne dépasse pas $\\varepsilon/2$, mais elle s\'accumule dans les sommes. D\'où les accumulateurs en float32 de la précision mixte.',
+  },
+  {
+    slug: 'systemes-lineaires', title: 'Systèmes linéaires : droites et plans', theme: 'bases', tech: '3D',
+    summary: 'Deux équations sont deux droites, trois équations trois plans : un point, une droite, rien, selon le déterminant et les rangs.',
+    chapters: ['maths-r2', 'maths-m09a', 'maths-m12a', 'ia-0b'],
+    predict: 'Trois plans peuvent-ils se couper deux à deux sans avoir un seul point commun aux trois ?',
+    observe: [
+      'Quand le déterminant s\'approche de 0, les droites deviennent presque parallèles et le point s\'enfuit au moindre changement de e ou f.',
+      'Le cas « prisme » : chaque paire de plans se coupe, les trois droites sont parallèles, il n\'y a aucune solution.',
+      'Décale un plan avec son curseur : il glisse parallèlement à lui-même, l\'orientation (les coefficients) ne change pas.',
+      'Rang de A égal au rang de (A | b) : il y a des solutions ; leur ensemble a la dimension 3 − rang.',
+    ],
+    explain: 'Une équation $a x + b y + c z = d$ décrit un plan de vecteur normal $(a, b, c)$. Le système $\\mathbf{A}\\mathbf{x} = \\mathbf{b}$ a une seule solution exactement quand $\\det \\mathbf{A} \\ne 0$. Sinon, le **théorème de Rouché-Fontené** tranche : si $\\operatorname{rang} \\mathbf{A} = \\operatorname{rang}(\\mathbf{A} \\mid \\mathbf{b}) = r$, l\'ensemble des solutions est une droite ($r = 2$) ou un plan ($r = 1$) ; si les rangs diffèrent, il n\'y a aucune solution. En deux inconnues, la solution unique s\'écrit $x = \\frac{ed - bf}{ad - bc}$, $y = \\frac{af - ec}{ad - bc}$ (Cramer).',
+  },
+  {
+    slug: 'fonctions', title: 'Transformer, composer, inverser une fonction', theme: 'bases', tech: '2D',
+    summary: 'a · f(b (x − c)) + d, f ∘ g contre g ∘ f, la réciproque comme reflet, et la parabole avec son discriminant.',
+    chapters: ['maths-r3', 'maths-r6', 'ia-0b', 'ia-17'],
+    predict: 'Pour décaler la courbe de x² de 2 vers la droite, écris-tu (x − 2)² ou (x + 2)² ?',
+    observe: [
+      'c = 2 décale vers la droite : ce qui agit à l\'intérieur de f agit sur les x, à l\'envers.',
+      'a négatif retourne la courbe de haut en bas ; b négatif la retourne de gauche à droite.',
+      'Avec f = x² et g = sin, f ∘ g reste entre 0 et 1, g ∘ f oscille de plus en plus vite.',
+      'La réciproque est le reflet dans la droite y = x ; la courbe 1/f n\'a rien à voir.',
+      'Le sommet de la parabole est toujours sur l\'axe x = −b / (2a), au milieu des deux racines.',
+    ],
+    explain: 'Si $g(x) = a\\,f(b(x - c)) + d$, le point $(x_0, f(x_0))$ devient $(c + x_0/b,\\ a f(x_0) + d)$. **Composer** : $(f \\circ g)(x) = f(g(x))$, on applique $g$ d\'abord ; un réseau de neurones est une composition de couches. La **réciproque** $f^{-1}$ vérifie $f^{-1}(f(x)) = x$ ; elle n\'existe que si $f$ ne donne jamais deux fois la même image (strictement monotone, par exemple). Second degré : $ax^2 + bx + c = a(x - \\alpha)^2 + \\beta$ avec $\\alpha = -\\frac{b}{2a}$, et $\\Delta = b^2 - 4ac$ compte les racines.',
+  },
+  {
+    slug: 'sommes-logique', title: 'Σ, ensembles et logique en images', theme: 'bases', tech: '2D',
+    summary: 'L\'escalier de Gauss, les équerres de n², la somme géométrique, Σ aₖbₖ contre (Σ aₖ)(Σ bₖ), De Morgan et les diagrammes de Venn.',
+    chapters: ['maths-r4', 'maths-r5', 'maths-m11', 'maths-m14'],
+    predict: 'Σ aₖ bₖ et (Σ aₖ)(Σ bₖ) : laquelle des deux sommes compte le plus de produits ?',
+    observe: [
+      'Deux escaliers de 1 à n forment un rectangle n × (n + 1) : la somme en est la moitié.',
+      'Le produit des sommes remplit tout le tableau des aᵢ bⱼ ; la somme des produits n\'en garde que la diagonale.',
+      'Avec |q| < 1, les sommes partielles se rapprochent de 1 / (1 − q) sans jamais la dépasser si q > 0.',
+      'non (A et B) et (non A) ou (non B) colorient exactement la même région : c\'est De Morgan.',
+      'A ⇒ B et sa réciproque B ⇒ A diffèrent sur une ligne de la table : celle où A est faux et B vrai.',
+    ],
+    explain: '$\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}$ et $\\sum_{k=1}^{n} (2k - 1) = n^2$. Une somme est linéaire, mais $\\sum_k a_k b_k \\ne \\left(\\sum_k a_k\\right)\\left(\\sum_k b_k\\right)$ : le membre de droite vaut $\\sum_{i,j} a_i b_j$, tous les produits croisés. Pour $q \\ne 1$, $\\sum_{k=0}^{n-1} q^k = \\frac{1 - q^n}{1 - q}$. En logique, $\\lnot(P \\land Q) \\equiv \\lnot P \\lor \\lnot Q$ et $\\lnot(P \\lor Q) \\equiv \\lnot P \\land \\lnot Q$ ; pour les ensembles, $|A \\cup B| = |A| + |B| - |A \\cap B|$.',
+  },
+  {
+    slug: 'suites', title: 'Suites, limites et moyennes exponentielles', theme: 'bases', tech: '2D',
+    summary: 'La toile d\'araignée de uₙ₊₁ = f(uₙ), la bande ± ε de la limite, et les moyennes mobiles et exponentielles d\'Adam.',
+    chapters: ['maths-r5', 'maths-r7', 'ia-19', 'maths-m22'],
+    predict: 'Avec uₙ₊₁ = 0,5 uₙ + 1 et u₀ = 4,5, vers quelle valeur va la suite ? Et si u₀ = −3 ?',
+    observe: [
+      'La limite d\'une suite uₙ₊₁ = f(uₙ) qui converge est un point où la courbe de f coupe y = x.',
+      'Réduis ε : le rang N à partir duquel tous les termes restent dans la bande recule.',
+      'Logistique : vers r = 3,2 la suite alterne entre deux valeurs ; vers r = 3,9 elle ne se pose plus du tout.',
+      'Newton pour √2 : le nombre de décimales justes double à chaque pas.',
+      'Sans correction du biais, la moyenne exponentielle part de 0 et reste trop basse pendant environ 1 / (1 − β) pas.',
+    ],
+    explain: 'Une suite **arithmétique** ajoute $r$ à chaque pas ($u_n = u_0 + nr$), une **géométrique** multiplie par $q$ ($u_n = u_0 q^n$). $u_n \\to \\ell$ signifie : pour tout $\\varepsilon > 0$, il existe un rang $N$ tel que $|u_n - \\ell| < \\varepsilon$ pour tout $n \\ge N$. La **moyenne exponentielle** $v_t = \\beta v_{t-1} + (1 - \\beta) x_t$ donne au terme d\'il y a $j$ pas le poids $(1 - \\beta)\\beta^j$ ; partie de $v_0 = 0$, elle est biaisée vers 0, d\'où la correction $\\hat v_t = v_t / (1 - \\beta^t)$ d\'Adam.',
+  },
+  {
+    slug: 'exp-log', title: 'Exponentielle, logarithme et échelles log', theme: 'bases', tech: '2D',
+    summary: 'Le nombre e par les intérêts composés, les croissances comparées en échelles log et log-log, la sigmoïde et le logit.',
+    chapters: ['maths-r6', 'maths-m06', 'ia-17', 'maths-m13a'],
+    predict: 'Placer 1 € à 100 % par an, avec des intérêts versés chaque jour : obtient-on beaucoup plus que 2 € au bout d\'un an ?',
+    observe: [
+      '(1 + 1/n)ⁿ grandit avec n mais plafonne : 2 pour n = 1, 2,61 pour n = 12, 2,7146 pour n = 365.',
+      'En log sur y, 2ˣ et eˣ deviennent des droites ; en log-log, ce sont les puissances x² et x¹⁰ qui deviennent des droites.',
+      '2ˣ finit par dépasser x¹⁰, vers x ≈ 59 : l\'exponentielle gagne toujours à la fin.',
+      'σ(−x) = 1 − σ(x) : la sigmoïde est symétrique autour de (0 ; 0,5).',
+      'Le logit défait la sigmoïde : c\'est le logarithme de la cote p / (1 − p).',
+    ],
+    explain: '$e = \\lim_{n \\to \\infty} (1 + 1/n)^n$. Le **logarithme** est la réciproque de l\'exponentielle et change les produits en sommes : $\\ln(ab) = \\ln a + \\ln b$. Sur une échelle log, des écarts égaux sont des **rapports** égaux : $y = a^x$ devient $\\log y = x \\log a$, une droite ; $y = x^k$ devient une droite en log-log. La **sigmoïde** $\\sigma(x) = \\frac{1}{1 + e^{-x}}$ envoie un score sur $]0 ; 1[$ ; sa réciproque, le **logit** $\\ln\\frac{p}{1 - p}$, est ce que prédit une régression logistique.',
+  },
+  {
+    slug: 'information', title: 'Entropie, cross-entropy et divergence KL', theme: 'probas', tech: '2D', flagship: true,
+    summary: 'Deux lois à modeler à la main : H(p, q) = H(p) + KL(p‖q) en barres, des codes de Huffman, et l\'information mutuelle de deux variables.',
+    chapters: ['maths-m06', 'ia-6', 'ia-7', 'maths-m27', 'ia-25'],
+    predict: 'KL(p‖q) et KL(q‖p) sont-elles égales ? Que se passe-t-il si q donne une probabilité nulle à une issue que p juge possible ?',
+    observe: [
+      'Quand q = p, la barre orange disparaît : la cross-entropy égale l\'entropie, KL(p‖q) = 0.',
+      'Mets q(x) à 0 pour une issue où p(x) > 0 : KL(p‖q) devient infinie, et cette issue n\'a plus de mot dans le code fait pour q.',
+      'Échange p et q : les deux KL changent de valeur, la divergence n\'est pas symétrique ; Jensen-Shannon l\'est.',
+      'La longueur moyenne du code de Huffman reste entre H(p) et H(p) + 1 bit.',
+      'Avec Y = X, l\'information mutuelle vaut H(X) ; avec des variables indépendantes, elle vaut 0.',
+    ],
+    explain: 'L\'**entropie** $H(p) = -\\sum_x p(x)\\log_2 p(x)$ est le nombre moyen de bits d\'un code optimal pour $p$. La **cross-entropy** $H(p, q) = -\\sum_x p(x)\\log_2 q(x)$ est ce que coûtent les données de $p$ codées pour $q$ ; l\'excès est la **divergence KL**, $\\mathrm{KL}(p\\Vert q) = H(p, q) - H(p) \\ge 0$. Minimiser la cross-entropy d\'un classifieur, c\'est rapprocher $q$ de $p$. L\'**information mutuelle** $I(X ; Y) = H(X) + H(Y) - H(X, Y)$ mesure ce que l\'une apprend de l\'autre.',
+  },
+  {
+    slug: 'bandit-manchot', title: 'Le bandit manchot : explorer ou exploiter', theme: 'rl', tech: 'Simulation',
+    summary: 'ε-greedy, UCB et Thompson jouent les mêmes machines à sous ; on compare leur regret, partie par partie et en moyenne.',
+    chapters: ['ia-11', 'ia-26', 'maths-m04', 'ia-b8'],
+    predict: 'Sur 1 000 tirages, lequel des trois agents perd le moins par rapport à celui qui connaîtrait le meilleur bras dès le départ ?',
+    observe: [
+      'Clique « Moyenne sur 200 parties » : la courbe épaisse d\'ε-greedy (ε = 0,1) monte presque en ligne droite, il continue d\'explorer au hasard même quand il sait.',
+      'Thompson obtient presque toujours l\'un des plus petits regrets, sans aucun réglage.',
+      'Avec c = 1, l\'UCB du manuel, UCB explore encore beaucoup après 1 000 tirages ; baisse c vers 0,3 et relance la moyenne : son regret chute.',
+      'Avec Thompson, la cloche violette d\'un bras peu joué reste large : l\'agent n\'est pas sûr de lui, et il le teste encore.',
+      'Avec ε = 0, ε-greedy peut rester bloqué sur un bon bras qui n\'est pas le meilleur : sans exploration, il ne goûte jamais les autres.',
+    ],
+    explain: 'Un **bandit à $K$ bras** est le plus petit problème de renforcement : chaque bras $k$ paie 1 avec une probabilité $p_k$ inconnue. Le **regret** après $T$ tirages est $\\sum_t (p^* - p_{a_t})$. **ε-greedy** explore au hasard avec la probabilité $\\varepsilon$. **UCB** joue le bras de plus grande borne optimiste $\\hat\\mu_k + c\\sqrt{2\\ln t / n_k}$. **Thompson** tire un $\\theta_k$ dans chaque loi a posteriori $\\mathrm{Beta}(1 + \\text{gains}, 1 + \\text{pertes})$ et joue le plus grand : il explore en proportion de la probabilité d\'avoir raison.',
+  },
+  {
+    slug: 'regles-ou-apprentissage', title: 'Règles écrites ou règles apprises : les manchots', theme: 'ml', tech: 'ML en direct', flagship: true,
+    summary: 'Les règles d\'une biologiste, un arbre de décision qui apprend les siennes, et la boucle prédire, comparer, corriger d\'une droite.',
+    chapters: ['ia-1', 'ia-8', 'ia-13', 'ia-9', 'ia-0b'],
+    predict: 'Les trois règles de la biologiste (plus de 4 700 g : Gentoo ; sinon, bec de plus de 45 mm : Chinstrap ; sinon Adélie) : quelle part des manchots d\'entraînement classent-elles bien ?',
+    observe: [
+      'Les erreurs des règles se concentrent là où deux espèces se chevauchent : il faudrait une règle de plus, puis une autre.',
+      'Change d\'axes : avec la nageoire et l\'épaisseur du bec, une seule ligne isole presque tous les Gentoo.',
+      'Le bouton du test ne sert qu\'une fois : regarder le test pour ajuster ses seuils, c\'est tricher sans le savoir.',
+      'L\'arbre de profondeur 2 trouve tout seul des seuils proches de ceux d\'une experte ; à profondeur 8, il découpe des petites cases autour de manchots isolés.',
+      'Avec η trop grand, la droite saute d\'un côté à l\'autre et la loss explose ; trop petit, elle avance à peine.',
+    ],
+    explain: 'Un **système expert** applique des règles écrites à la main ; le **machine learning** les tire d\'exemples étiquetés. Les seuils d\'un arbre sont des **paramètres** (appris par `fit`), sa profondeur maximale un **hyperparamètre** (choisi avant). Entraîner, c\'est répéter : prédire $\\hat y = w x + b$, comparer avec $y$, corriger $w \\leftarrow w + \\eta\\,(y - \\hat y)\\,x$ et $b \\leftarrow b + \\eta\\,(y - \\hat y)$. Le **jeu de test** ne sert qu\'à la fin, une fois : c\'est la seule mesure honnête de la généralisation.',
+  },
+  {
+    slug: 'transfer-learning', title: 'Réutiliser un réseau : linear probe et domaine', theme: 'archi', tech: 'ML en direct',
+    summary: 'Les embeddings du VGG du mini-projet MP5, figés, contre les pixels bruts : courbes d\'apprentissage, profondeur des features, domaine et prétraitement.',
+    chapters: ['ia-b1', 'ia-21', 'ia-24', 'maths-m28', 'ia-b7'],
+    predict: 'Avec une seule image étiquetée par classe, un k-NN sur les pixels fait-il mieux que le hasard (10 %) ? Et sur les features du dernier bloc ?',
+    observe: [
+      'Avec 1 image par classe, les features du bloc 3 dépassent déjà 50 % ; les pixels restent vers 15 %.',
+      'Bloc 1, bloc 2, bloc 3 : plus on va loin dans le réseau, plus les features séparent les classes.',
+      'Choisis « pixels en 0–255 » : rien ne plante, mais tout s\'effondre. Le prétraitement du modèle pré-entraîné compte.',
+      'Images en négatif ou tournées : la tête d\'origine s\'effondre, une nouvelle tête entraînée sur ce domaine rattrape une partie de l\'écart.',
+      'Sur la carte du bloc 3, les véhicules et les animaux se séparent ; sur celle des pixels, la couleur de fond domine.',
+    ],
+    explain: 'On coupe le réseau en un **backbone**, qui transforme l\'image en un vecteur $\\phi(\\mathbf{x})$, et une **tête**. En **extraction de features**, le backbone reste gelé et l\'on entraîne une tête simple : un **linear probe** (ici une régression ridge sur les classes en one-hot), un $k$-NN ou des **prototypes** (la moyenne de chaque classe). Ici, $\\phi$ est la moyenne globale des activations de chaque bloc du VGG de MP5. Attention : ce VGG a été entraîné sur les mêmes 10 classes, c\'est le cas le plus favorable ; les transformations simulent un domaine qui s\'éloigne.',
+  },
+  {
+    slug: 'scikit-learn', title: 'scikit-learn en vrai : pipeline, GridSearchCV, fuite', theme: 'eval', tech: 'ML en direct',
+    summary: 'Le vrai scikit-learn tourne dans ton navigateur : une recherche d\'hyperparamètres sur grille, et la fuite de données qui fait gagner un modèle sur du bruit.',
+    chapters: ['ia-15', 'ia-12', 'ia-8', 'ia-14', 'ia-b9'],
+    predict: 'Des labels tirés à pile ou face, 5 000 features de bruit : une validation croisée peut-elle annoncer 80 % d\'accuracy ?',
+    observe: [
+      'Avec une feature en centaines et sans StandardScaler, le SVC RBF et les k-NN ne voient presque plus que cette feature.',
+      'Avec le SVC, le score d\'entraînement monte avec C et γ ; celui de validation monte puis redescend.',
+      'Clique une case extrême : la frontière épouse chaque point (surapprentissage) ou reste trop lisse (sous-apprentissage).',
+      'Fuite : choisir les features sur toutes les données donne 70 à 90 % sur du hasard ; dans le pipeline, on retombe à 50 %.',
+    ],
+    explain: 'Un **pipeline** enchaîne transformateurs et estimateur ; c\'est lui-même un estimateur, donc `GridSearchCV` peut le valider en entier. Chaque transformateur apprend avec `fit` sur les **folds d\'entraînement seulement** : c\'est ce qui empêche la **fuite de données**. `GridSearchCV` essaie toutes les combinaisons, garde la meilleure moyenne de validation croisée (`best_params_`), puis réentraîne sur tout l\'entraînement. Le test ne sert qu\'une fois, à la fin. Ce lab exécute le code affiché avec Pyodide et scikit-learn compilés en WebAssembly.',
+  },
 
 ];
 

@@ -71,10 +71,11 @@ export function Seg<T extends string>(props: { label?: ReactNode; value: T; opti
 }
 
 export function Select<T extends string>(props: { label: ReactNode; value: T; options: [T, string][]; onChange: (v: T) => void }) {
+  const id = useMemo(() => 'sel' + Math.random().toString(36).slice(2, 8), []);
   return (
     <div className="ctl">
-      <label><span>{props.label}</span></label>
-      <select value={props.value} onChange={(e) => props.onChange(e.target.value as T)}>
+      <label htmlFor={id}><span>{props.label}</span></label>
+      <select id={id} value={props.value} onChange={(e) => props.onChange(e.target.value as T)}>
         {props.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
     </div>

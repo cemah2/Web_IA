@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "data": "python3 scripts/extract.py && python3 scripts/convert_cifar.py && python3 scripts/embeddings.py && python3 scripts/precomputed.py && python3 scripts/texts.py",
+    "data": "python3 scripts/extract.py && python3 scripts/convert_cifar.py && python3 scripts/embeddings.py && python3 scripts/precomputed.py && python3 scripts/texts.py && python3 scripts/labdata.py",
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
@@ -56,5 +56,8 @@
     "@types/three": "^0.187.0",
     "pagefind": "^1.6.0",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "katex": "$katex"
   }
 }

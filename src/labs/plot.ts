@@ -66,7 +66,10 @@ export class Plot {
   fn(f: (x: number) => number, color: string, width = 2, dash: number[] = [], n = 400, range?: [number, number]) {
     const [a, b] = range ?? [this.x0, this.x1];
     const xs = Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
-    const ys = xs.map((x) => { const y = f(x); return y > this.y1 + 10 * (this.y1 - this.y0) || y < this.y0 - 10 * (this.y1 - this.y0) ? NaN : y; });
+    const span = this.y1 - this.y0;
+    const ys = xs.map((x) => { const y = f(x); return y > this.y1 + 10 * span || y < this.y0 - 10 * span ? NaN : y; });
+    // break the curve at a pole (1/x): a jump of more than twice the visible height between two samples
+    for (let i = 1; i < ys.length; i++) if (Math.abs(ys[i] - ys[i - 1]) > 2 * span && Math.sign(ys[i]) !== Math.sign(ys[i - 1])) ys[i - 1] = NaN;
     this.line(xs, ys, color, width, dash);
   }
   area(f: (x: number) => number, a: number, b: number, color: string, alpha = 0.25, base = 0) {

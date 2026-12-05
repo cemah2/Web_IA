@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Btn, Controls, Readout, usePalette } from './ui';
+import { getPyodide } from './pyodide';
 
-const VERSION = '314.0.8';
 const SNIPPETS: [string, string][] = [
   ['Softmax stable', `import numpy as np
 
@@ -75,10 +75,7 @@ export default function Python() {
   const load = async () => {
     setState('loading');
     try {
-      const url = `https://cdn.jsdelivr.net/pyodide/v${VERSION}/full/`;
-      const mod = await import(/* @vite-ignore */ `${url}pyodide.mjs`);
-      py.current = await mod.loadPyodide({ indexURL: url });
-      await py.current.loadPackage('numpy');
+      py.current = await getPyodide(['numpy']);
       setState('ready');
     } catch (e: any) { setState('error'); setOut(String(e?.message ?? e)); }
   };

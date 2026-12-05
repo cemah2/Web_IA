@@ -9,8 +9,10 @@ Une vitrine interactive pour deux cours en français, à faire seul :
 - **91 pages de chapitre** générées depuis les dépôts : l'essentiel en dix lignes, les images mentales, les figures et
   animations, les prérequis, les notions, et un lien vers la fiche complète.
 - **Un parcours unique** : avant chaque chapitre d'IA, les chapitres de maths qui le préparent.
-- **47 labs** : simulations 3D, modèles qui apprennent en direct dans le navigateur (MLP, CNN CIFAR-10 du MP5,
-  REINFORCE sur CartPole), un vrai modèle d'embeddings (Transformers.js), SQL (sql.js) et Python (Pyodide).
+- **58 labs**, de la remise à niveau (flottants, systèmes, fonctions, Σ, suites, exp et log) aux LLM : simulations 3D,
+  modèles qui apprennent en direct dans le navigateur (MLP, CNN CIFAR-10 du MP5, REINFORCE sur CartPole, transfer
+  learning sur les features du VGG), un vrai modèle d'embeddings (Transformers.js), SQL (sql.js), Python et
+  scikit-learn (Pyodide).
 - **Les 40 explorateurs** de workbookMaths, ouverts directement.
 - **Une carte 3D** des chapitres et de leurs prérequis.
 - **Glossaire, formulaire, flashcards** (répétition espacée FSRS), recherche plein texte.
@@ -35,7 +37,8 @@ pour suivre les mises à jour des workbooks.
 
 | Dossier | Contenu |
 |---|---|
-| `scripts/` | extraction des données (syllabus, fiches, glossaires, formulaires, flashcards, figures), conversion du modèle CIFAR-10 (sans PyTorch), embeddings PPMI-SVD, résultats précalculés des workbooks, ressources texte |
+| `scripts/` | extraction des données (syllabus, fiches, glossaires, formulaires, flashcards, figures), conversion du modèle CIFAR-10 (sans PyTorch), embeddings PPMI-SVD, résultats précalculés des workbooks, ressources texte, manchots |
+| `public/samples/` | images CIFAR-10 et features du VGG pour les labs CNN et transfer learning, versionnées : `scripts/transfer_features.py` les régénère hors ligne à partir du jeu de test CIFAR-10 (à relancer si le modèle du MP5 change) |
 | `src/pages/` | les pages (Astro) |
 | `src/labs/` | les labs (React, Three.js) et leur catalogue `registry.ts` |
 | `src/components/` | recherche, flashcards, carte des notions, ligne du parcours |

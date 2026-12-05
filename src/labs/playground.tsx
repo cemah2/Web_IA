@@ -144,7 +144,7 @@ export default function Playground() {
       if (h.length > 1) {
         const mx = Math.max(0.75, ...h.map((d) => Math.max(d.tr, d.va)));
         for (const [k, col, dash] of [['tr', pal.blue, []], ['va', pal.orange, [5, 4]]] as const) {
-          ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.setLineDash(dash as number[]); ctx.beginPath();
+          ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.setLineDash([...dash]); ctx.beginPath();
           h.forEach((d, i) => { const x = (i / (h.length - 1)) * W, y = H - 4 - ((d as any)[k] / mx) * (H - 10); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
           ctx.stroke(); ctx.setLineDash([]);
         }
