@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Btn, Controls, Legend, Readout, Seg, Slider, Stage, fr, rng, useCanvas, usePalette } from './ui';
+import { useChallenge } from './challenge';
 import { Plot } from './plot';
 import { usePre } from './pre';
 
@@ -140,6 +141,7 @@ export default function Langue() {
     ctx.restore();
   }, [pal, curves, n, next, V.length]);
   const ppl = (b: number) => fr(2 ** b, 1);
+  useChallenge('ppl5', !!curves && 2 ** curves.test[n - 1] < 5);
   return (
     <div className="lab-grid">
       <div style={{ display: 'grid', gap: '.8rem' }}>

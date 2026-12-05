@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Controls, Legend, Readout, Seg, Select, Slider, Stage, fr, useCanvas, usePalette } from './ui';
+import { useChallenge } from './challenge';
 import { Plot } from './plot';
 
 type F = { label: string; f: (x: number) => number; inv?: (y: number) => number; dom?: [number, number] };
@@ -151,6 +152,7 @@ function Quadratic() {
   const [a, setA] = useState(1), [b, setB] = useState(-2), [c, setC] = useState(-3);
   const al = Math.abs(a) > 1e-9 ? -b / (2 * a) : NaN, be = a * al * al + b * al + c;
   const D = b * b - 4 * a * c;
+  useChallenge('double', Math.abs(a) > 1e-9 && Math.abs(D) < 1e-9);
   const roots = Math.abs(a) < 1e-9 ? (Math.abs(b) > 1e-9 ? [-c / b] : []) : D > 1e-12 ? [(-b - Math.sqrt(D)) / (2 * a), (-b + Math.sqrt(D)) / (2 * a)].sort((x, y) => x - y) : Math.abs(D) <= 1e-12 ? [al] : [];
   const ref = useCanvas((ctx, W, H) => {
     const asp = (W - 50) / (H - 45);

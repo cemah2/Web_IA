@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Controls, Legend, Readout, Select, Slider, Stage, fr, useCanvas, usePalette } from './ui';
+import { useChallenge } from './challenge';
 
 type V3 = [number, number, number];
 const MODELS: Record<string, { label: string; f: (x: V3) => number }> = {
@@ -40,6 +41,7 @@ export default function Shapley() {
     return { val, contrib, phi, ig };
   }, [mk, x, r]);
   const cols = [pal.blue, pal.orange, pal.aqua];
+  useChallenge('nul', [0, 1, 2].some((i) => Math.abs(res.phi[i]) < 1e-3 && Math.abs(x[i] - r[i]) > 0.1));
   const ref = useCanvas((ctx, W, H) => {
     ctx.fillStyle = pal.stage; ctx.fillRect(0, 0, W, H);
     const wide = W > 680, w1 = wide ? W * 0.56 : W, h1 = wide ? H : H * 0.55;

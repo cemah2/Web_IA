@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Controls, Legend, Readout, Seg, Stage, fr, useCanvas, usePalette } from './ui';
+import { useChallenge } from './challenge';
 import { Plot } from './plot';
 
 type Fmt = { key: string; name: string; E: number; M: number; bias: number; ieee: boolean; use: string };
@@ -130,6 +131,8 @@ export default function Flottants() {
   const b = bits ?? encode(value, f);
   const err = bits ? 0 : value - input;
   const ulp = ulpAt(value, f);
+  useChallenge('max-f16', fk === 'f16' && !!bits && value === 65504);
+  useChallenge('nan', !!bits && Number.isNaN(value));
   const exps = useMemo(() => experiments(f), [f]);
   const nbits = 1 + f.E + f.M;
   const flat = [b.s, ...Array.from({ length: f.E }, (_, i) => (b.e >> (f.E - 1 - i)) & 1), ...Array.from({ length: f.M }, (_, i) => (b.m >> (f.M - 1 - i)) & 1)];
@@ -143,6 +146,7 @@ export default function Flottants() {
   };
   const changeFmt = (k: string) => { setFk(k); setBits(null); };
   const sub = b.e === 0 && b.m !== 0;
+  useChallenge('subnormal', fk === 'bf16' && sub);
   const special = f.ieee ? b.e === 2 ** f.E - 1 : b.e === 2 ** f.E - 1 && b.m === 2 ** f.M - 1;
   const ref = useCanvas((ctx, W, H) => {
     ctx.fillStyle = pal.stage; ctx.fillRect(0, 0, W, H);

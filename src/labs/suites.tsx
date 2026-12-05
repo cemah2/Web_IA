@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Btn, Check, Controls, Legend, Readout, Seg, Select, Slider, Stage, fr, rng, useCanvas, usePalette } from './ui';
+import { useChallenge } from './challenge';
 import { Plot } from './plot';
 
 type Rec = { label: string; f: (u: number, a: number, b: number) => number; range: [number, number]; u0: number; a?: [number, number, number, string]; b?: [number, number, number, string] };
@@ -30,6 +31,9 @@ function Cobweb() {
   const conv = seq.length > 2900 && Number.isFinite(last) && Math.abs(last - seq[seq.length - 2]) < 1e-10 ? last : NaN;
   let N = -1;
   if (Number.isFinite(conv)) { N = 0; for (let i = seq.length - 1; i >= 0; i--) if (!(Math.abs(seq[i] - conv) < eps)) { N = i + 1; break; } }
+  const tail = seq.slice(-4);
+  useChallenge('cycle2', k === 'logistique' && seq.length > 2900 && Math.abs(tail[3] - tail[1]) < 1e-6 && Math.abs(tail[3] - tail[2]) > 1e-3);
+  useChallenge('lent', k === 'affine' && eps <= 1.01e-6 && N > 100);
   const ref = useCanvas((ctx, W, H) => {
     ctx.fillStyle = pal.stage; ctx.fillRect(0, 0, W, H);
     const wide = W > 640;

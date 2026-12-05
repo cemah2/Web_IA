@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MLP, type Act, type OptKind } from './mlp';
 import { Btn, Check, Controls, Legend, Readout, Seg, Select, Slider, Stage, fr, rng, usePalette, type Palette } from './ui';
+import { useChallenge } from './challenge';
 
 type DS = 'lunes' | 'cercles' | 'spirale' | 'xor' | 'nuages';
 const FEATS: [string, string, (x: number, y: number) => number][] = [
@@ -92,6 +93,8 @@ export default function Playground() {
   const data = useMemo(() => makeData(ds, nPts, noise, 11), [ds, nPts, noise]);
   const nVal = Math.round(data.length * valFrac);
   const featList = FEATS.filter(([k]) => feats[k]);
+  useChallenge('spirale', ds === 'spirale' && stats.accVa >= 0.95);
+  useChallenge('sans-couche', ds === 'cercles' && layers.length === 0 && stats.accVa >= 0.95);
   const enc = (x: number, y: number) => featList.map(([, , f]) => f(x, y));
   const train = useMemo(() => data.slice(nVal), [data, nVal]);
   const val = useMemo(() => data.slice(0, nVal), [data, nVal]);

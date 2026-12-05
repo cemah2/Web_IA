@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, Controls, Legend, Readout, Seg, Slider, Stage, fr, useCanvas, usePalette } from './ui';
+import { useChallenge } from './challenge';
 import { Plot } from './plot';
 
 const canvasStyle = { width: '100%', height: '100%', display: 'block' } as const;
@@ -9,6 +10,7 @@ function NumberE() {
   const [lgN, setLgN] = useState(Math.log10(4));
   const n = Math.max(1, Math.round(10 ** lgN));
   const val = (1 + 1 / n) ** n;
+  useChallenge('e-millieme', Math.E - val < 0.001);
   const ref = useCanvas((ctx, W, H) => {
     ctx.fillStyle = pal.stage; ctx.fillRect(0, 0, W, H);
     const wide = W > 640;

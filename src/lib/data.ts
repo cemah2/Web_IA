@@ -3,6 +3,7 @@ import orderRaw from '../data/generated/order.json';
 import checkpointsRaw from '../data/generated/checkpoints.json';
 import explorersRaw from '../data/generated/explorers.json';
 import metaRaw from '../data/generated/meta.json';
+import exercisesRaw from '../data/generated/exercises.json';
 
 export type Repo = 'ia' | 'maths';
 export interface Figure { file: string; alt: string; anim: boolean; map: boolean }
@@ -29,6 +30,11 @@ export const explorers = explorersRaw as Explorer[];
 export const meta = metaRaw as any;
 
 export const byKey = new Map(chapters.map((c) => [c.key, c]));
+
+export interface Exercise { id: string; title: string; type: string; stars: number; minutes: number | null; url: string }
+/** Every notebook exercise by its id (1.16, M02a.17…), with its chapter. */
+export const exercisesByChapter = exercisesRaw as Record<string, Exercise[]>;
+export const exerciseById = new Map(Object.entries(exercisesByChapter).flatMap(([k, list]) => list.map((e) => [e.id, { ...e, chapter: k }] as const)));
 export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 export const url = (p: string) => `${BASE}/${p.replace(/^\//, '')}`;
 

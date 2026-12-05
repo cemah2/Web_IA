@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Arrow, FrameCamera, Html, Scene, seq } from './three-common';
 import { Check, Controls, Readout, Seg, Slider, Stage, fr, usePalette, type Palette } from './ui';
+import { useChallenge } from './challenge';
 
 type Shape = number[];
 const prod = (s: Shape) => s.reduce((a, b) => a * b, 1);
@@ -111,6 +112,7 @@ export default function Tenseurs() {
   const outShape = bshape(aShape, bShape);
   const bres = outShape ? Array.from({ length: prod(outShape) }, (_, q) => bvalue(A, aShape, outShape, q) + bvalue(Bv, bShape, outShape, q)) : [];
   const idx = unravel(k, BASE);
+  useChallenge('keepdims', mode === 'reduce' && axis === 2 && keep && op === 'mean');
   const lo = 0, hi = mode === 'broadcast' ? 34 : mode === 'reduce' && op === 'sum' ? Math.max(23, ...red.values) : 23;
   // frame the blocks on screen: centre and size of what is drawn
   const frame = (sh: Shape, extraX = 0): { c: [number, number, number]; s: number } => {

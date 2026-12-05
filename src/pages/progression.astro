@@ -1,0 +1,40 @@
+---
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import Base from '../layouts/Base.astro';
+import Progress from '../components/Progress.tsx';
+import { chapters, chapterUrl, url } from '../lib/data';
+import { labs, THEMES } from '../labs/registry';
+
+const ordered = chapters.filter((c) => c.kind === 'chapter').sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999))
+  .map((c) => ({ key: c.key, id: c.id, title: c.title, repo: c.repo, url: chapterUrl(c) }));
+const labList = labs.map((l) => ({ slug: l.slug, title: l.title, theme: l.theme, url: url(`labs/${l.slug}/`), nObs: l.observe.length, challenges: (l.challenges ?? []).map((c) => c.id) }));
+const themes = Object.fromEntries(Object.entries(THEMES).map(([k, v]) => [k, v.title]));
+let flashcardsTotal = 0;
+try { flashcardsTotal = (JSON.parse(readFileSync(join(process.cwd(), 'public', 'data', 'flashcards.json'), 'utf8')) as unknown[]).length; } catch { flashcardsTotal = 0; }
+if (!flashcardsTotal) flashcardsTotal = chapters.reduce((a, c) => a + (c.flashcards || 0), 0);
+---
+<Base title="Ma progression" section="progression" description="Ta progression dans les deux workbooks : chapitres, labs, défis et flashcards, avec une sauvegarde à emporter." noindex>
+  <div class="wrap page">
+    <h1>Ma progression</h1>
+    <p class="lede">Ce que tu as fait sur l'Atlas, chapitres, labs, défis et flashcards, rassemblé ici. Tout est gardé dans ce navigateur.</p>
+    <Progress client:only="react" chapters={ordered} labs={labList} themes={themes} flashcardsTotal={flashcardsTotal} revisionUrl={url('revision/')} />
+  </div>
+</Base>
+<style is:global>
+  .pg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; margin-top: 1.5rem; }
+  @media (max-width: 960px) { .pg { grid-template-columns: 1fr; } }
+  .pg-wide { grid-column: 1 / -1; }
+  .pg-block { background: var(--paper-2); border: 1px solid var(--rule); border-radius: var(--radius-m); padding: 1rem 1.1rem; }
+  .pg-block h2 { font-size: 1.25rem; margin: 0 0 .8rem; }
+  .pg-bar { margin: 0 0 .75rem; }
+  .pg-bar-head { display: flex; justify-content: space-between; gap: .6rem; font-size: .9rem; color: var(--ink-2); }
+  .pg-bar-head b { color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pg-track { height: 7px; background: var(--paper-3); border-radius: 4px; overflow: hidden; margin-top: .3rem; }
+  .pg-track i { display: block; height: 100%; background: var(--aqua); }
+  .pg-next { font-size: .92rem; margin: .4rem 0 0; }
+  .pg details { margin: .3rem 0 .8rem; }
+  .pg summary { padding: .3rem 0; }
+  .pg-unseen td { color: var(--ink-3); }
+  .pg-unseen td a { color: var(--ink-3); }
+</style>

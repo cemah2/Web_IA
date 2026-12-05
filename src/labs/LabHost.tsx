@@ -1,5 +1,6 @@
 import { Component, Suspense, lazy, useMemo, type ReactNode } from 'react';
 import { loaders } from './loaders';
+import { LabSlug } from './challenge';
 
 class Boundary extends Component<{ children: ReactNode }, { err: Error | null }> {
   state = { err: null as Error | null };
@@ -25,9 +26,11 @@ export default function LabHost({ slug }: { slug: string }) {
   if (!Comp) return <div className="lab-loading">Lab introuvable.</div>;
   return (
     <Boundary>
-      <Suspense fallback={<div className="lab-loading">Chargement du lab…</div>}>
-        <Comp />
-      </Suspense>
+      <LabSlug.Provider value={slug}>
+        <Suspense fallback={<div className="lab-loading">Chargement du lab…</div>}>
+          <Comp />
+        </Suspense>
+      </LabSlug.Provider>
     </Boundary>
   );
 }

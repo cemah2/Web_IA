@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Controls, Legend, Readout, Seg, Slider, Stage, fr, rng, useCanvas, usePalette } from './ui';
+import { useChallenge } from './challenge';
 import { Plot } from './plot';
 import { base } from './pre';
 
@@ -233,6 +234,8 @@ export default function Transfert() {
     ctx.restore();
   }, [pal, curves, now, map, thumbs, rep, shots, ci]);
   const cond = meta && ci >= 0 ? meta.conditions[ci] : null;
+  useChallenge('un-exemple', shots === 1 && !!now && now.b3 >= 0.6);
+  useChallenge('pretraitement', !!cond && cond.head_acc < 0.15);
   return (
     <div className="lab-grid">
       <div style={{ display: 'grid', gap: '.6rem' }}>

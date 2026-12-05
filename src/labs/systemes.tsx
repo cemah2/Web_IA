@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Line } from '@react-three/drei';
 import { Axes, Scene } from './three-common';
 import { Controls, Legend, Readout, Seg, Slider, Stage, fr, useCanvas, usePalette } from './ui';
+import { useChallenge } from './challenge';
 import { Plot } from './plot';
 
 type Row = [number, number, number, number];
@@ -110,6 +111,8 @@ function ThreeD() {
   const rA = rank(A), rAb = rank(rows.map((r) => r.slice()));
   const sol = solve3(rows);
   const lines = [[0, 1], [0, 2], [1, 2]].map(([i, j]) => meetLine(rows[i], rows[j]));
+  const crossOk = [[0, 1], [0, 2], [1, 2]].every(([i, j]) => { const a = rows[i], b = rows[j]; const c = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; return Math.hypot(...c) > 1e-9; });
+  useChallenge('prisme', rA === 2 && rAb === 3 && crossOk);
   const verdict = rA === rAb ? (rA === 3 ? 'une seule solution : un point' : rA === 2 ? 'une infinité de solutions : une droite' : 'une infinité de solutions : un plan') : 'aucune solution';
   const set = (i: number, j: number, v: number) => setRows((rs) => rs.map((r, a) => (a === i ? (r.map((x, b) => (b === j ? v : x)) as Row) : r)));
   return (
@@ -171,6 +174,7 @@ function TwoD() {
   const [a, b, e] = r1, [c, d, f] = r2;
   const det = a * d - b * c;
   const sol = Math.abs(det) > 1e-9 ? [(e * d - b * f) / det, (a * f - e * c) / det] : null;
+  useChallenge('loin', !!sol && (Math.abs(sol[0]) > 10 || Math.abs(sol[1]) > 10));
   const ref = useCanvas((ctx, W, H) => {
     ctx.fillStyle = pal.stage; ctx.fillRect(0, 0, W, H);
     const asp = (W - 60) / (H - 50);

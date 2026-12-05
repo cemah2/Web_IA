@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Btn, Controls, Legend, Readout, Slider, Stage, fr, rng, useCanvas, usePalette } from './ui';
+import { useChallenge } from './challenge';
 import { Plot } from './plot';
 
 const truth = (x: number) => Math.sin(2.2 * x) + 0.3 * x;
@@ -58,6 +59,7 @@ export default function Surapprentissage() {
     ctx.restore();
   }, [pal, f, curves, deg]);
   const cur = curves[deg];
+  useChallenge('ridge', deg === 15 && lam > 0 && cur.va < 0.15);
   const best = curves.reduce((a, b) => (b.va < a.va ? b : a));
   return (
     <div className="lab-grid">

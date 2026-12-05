@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Btn, Controls, Legend, Readout, Slider, Stage, fr, rng, useCanvas, usePalette } from './ui';
+import { useChallenge } from './challenge';
 import { Plot } from './plot';
 
 const T = 40;
@@ -65,6 +66,8 @@ export default function Lstm() {
     ctx.restore();
   }, [pal, sim]);
   const kept = (v: number) => `${fr(100 * v, 0)} %`;
+  useChallenge('garder', noise >= 0.5 && sim.c[T - 1] >= 0.8 * sim.c[0]);
+  useChallenge('rnn', noise >= 0.3 && sim.h[T - 1] > 0.5);
   return (
     <div className="lab-grid">
       <Stage height={540}><canvas ref={ref} style={{ width: '100%', height: '100%', display: 'block' }} aria-label="Entrées, états d'un RNN et d'un LSTM, portes, et gradient à travers le temps" /></Stage>

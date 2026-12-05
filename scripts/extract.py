@@ -425,6 +425,44 @@ def notions_graph(chapters: dict) -> dict:
     return {"nodes": nodes, "links": links}
 
 
+EX_RE = re.compile(r"^#{2,4}\s*Ex\s+([0-9A-Za-z][\w.]*)\s+[—-]\s+(.+)$")
+TYPE_EMOJIS = "🧠📦✏️💼🔁🔨🔮🔬🧮🗣️⚖️📄🛠️🐛🏆🎨∂📈🎛️📝🧪🔍🧩"
+
+
+def notebook_exercises(nb_path: Path, colab: str) -> list[dict]:
+    """The exercises of a chapter notebook, in order: id, title, type, stars, minutes and a Colab link to the cell."""
+    if not nb_path.exists():
+        return []
+    try:
+        nb = json.loads(nb_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return []
+    out = []
+    for cell in nb.get("cells", []):
+        if cell.get("cell_type") != "markdown":
+            continue
+        first = "".join(cell.get("source", [])).split("\n", 1)[0].strip()
+        m = EX_RE.match(first)
+        if not m:
+            continue
+        rest = m.group(2)
+        stars = rest.count("★")
+        mins = re.search(r"⏱️?\s*(\d+)\s*min", rest)
+        # the title ends where the type emoji, the stars or the time begin
+        cut = len(rest)
+        for i, ch in enumerate(rest):
+            if (ch in TYPE_EMOJIS and ch not in "∂") or ch in "★⏱" or (ch == "∂" and i > 0 and rest[i - 1] == " " and (i + 1 == len(rest) or rest[i + 1] == " ")):
+                cut = i
+                break
+        title = rest[:cut].strip()
+        kind = rest[cut:].strip().split()[0] if cut < len(rest) and rest[cut] not in "★⏱" else ""
+        cid = cell.get("id", "")
+        out.append({"id": m.group(1), "title": title, "type": kind, "stars": stars,
+                    "minutes": int(mins.group(1)) if mins else None,
+                    "url": colab + (f"#scrollTo={cid}" if cid else "")})
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ia", default=str(ROOT / "workbooks" / "workbookIA"))
@@ -487,6 +525,12 @@ def main() -> int:
     def dump(path: Path, obj) -> None:
         path.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
+    exercises = {}
+    for c in chapters.values():
+        if c.get("kind") == "chapter" and c.get("colab"):
+            base = ia if c["repo"] == "ia" else mp
+            exercises[c["key"]] = notebook_exercises(base / c["dir"] / "03_notebook.ipynb", c["colab"])
+    dump(gen / "exercises.json", exercises)
     dump(gen / "chapters.json", list(chapters.values()))
     dump(gen / "order.json", order)
     dump(gen / "checkpoints.json", checkpoints)

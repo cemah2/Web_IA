@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Btn, Controls, Legend, Readout, Seg, Select, Slider, Stage, fr, rng, useCanvas, useLoop, usePalette } from './ui';
+import { useChallenge } from './challenge';
 import { Plot } from './plot';
 import { usePre } from './pre';
 
@@ -61,6 +62,7 @@ function Expert({ d }: { d: Data }) {
   };
   const acc = (rows: number[][]) => rows.filter((r) => predict(r[fx + 1], r[fy + 1]) === r[0]).length / rows.length;
   const trAcc = acc(split.tr);
+  useChallenge('regles95', trAcc >= 0.95);
   useEffect(() => setTested(null), [rules, other, fx, fy]);
   const ref = useCanvas((ctx, W, H) => {
     const pl = new Plot(ctx, W, H, pal, RANGE[fx], RANGE[fy], [54, 14, 12, 34]);
@@ -181,6 +183,7 @@ function Tree({ d }: { d: Data }) {
     return { t, tr: a(split.tr), te: a(split.te) };
   }), [split, fx, fy]);
   const cur = curve[depth - 1];
+  useChallenge('arbre100', cur.tr >= 0.9999);
   const ref = useCanvas((ctx, W, H) => {
     ctx.fillStyle = pal.stage; ctx.fillRect(0, 0, W, H);
     const wide = W > 640;
@@ -247,6 +250,7 @@ function Loop() {
   useLoop(running, () => { many(1); if (st.current.epoch >= 40) setRunning(false); });
   const s = st.current;
   const exploded = !Number.isFinite(s.w) || Math.abs(s.w) > 1e6;
+  useChallenge('explosion', exploded);
   const ref = useCanvas((ctx, W, H) => {
     ctx.fillStyle = pal.stage; ctx.fillRect(0, 0, W, H);
     const wide = W > 640;

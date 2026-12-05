@@ -55,6 +55,9 @@ const fullTitle = title === 'Accueil' ? 'Atlas · workbookIA et workbookMaths' :
       </nav>
       <div class="tools">
         <Search client:idle base={url('')} />
+        <a class="icon-btn" href={url('progression/')} aria-label="Ma progression" title="Ma progression" aria-current={section === 'progression' ? 'page' : undefined}>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13.5h12M3.5 11V8M7 11V5M10.5 11V2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+        </a>
         <button class="icon-btn" id="theme-btn" aria-label="Changer de thème" title="Thème clair ou sombre">
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1.5v11a5.5 5.5 0 0 1 0-11Z" fill="currentColor"/></svg>
         </button>
@@ -71,6 +74,7 @@ const fullTitle = title === 'Accueil' ? 'Atlas · workbookIA et workbookMaths' :
         <p class="small muted">Les pages sont générées depuis les dépôts : workbookIA {meta.commits?.ia}, workbookMaths {meta.commits?.maths}. Le cours complet, les exercices et les notebooks sont sur GitHub ; ce site résume et fait manipuler.</p>
       </div>
       <div class="small">
+        <p><a href={url('progression/')}>Ma progression</a></p>
         <p><a href={url('a-propos/')}>À propos et crédits</a></p>
         <p><a href="https://github.com/cemah2/Web_IA" target="_blank" rel="noopener">Code du site</a></p>
       </div>

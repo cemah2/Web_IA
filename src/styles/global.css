@@ -273,3 +273,9 @@ dialog.zoom p { margin: 0; padding: .7rem 1rem; color: #1b2340; font-size: .9rem
 @media (max-width: 600px) { .tag { white-space: normal; border-radius: .7rem; } }
 .ctl select.inline { width: auto; }
 .lab-label:empty { display: none; }
+.challenges ul { list-style: none; padding: 0; margin: .4rem 0 0; }
+.challenges li { display: flex; gap: .6rem; align-items: flex-start; padding: .35rem 0; }
+.challenges .mark { width: 1.3rem; height: 1.3rem; flex: none; display: inline-grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--rule-2); color: var(--ink-3); font-size: .8rem; margin-top: .15rem; }
+.challenges li.ok .mark { background: var(--aqua); border-color: var(--aqua); color: #fff; font-weight: 700; }
+.challenges li.ok > span:last-child { color: var(--ink-2); }
+.challenge-toast { margin: .6rem 0 0; padding: .45rem .7rem; border-radius: var(--radius-s); background: color-mix(in srgb, var(--aqua) 16%, var(--paper)); border: 1px solid color-mix(in srgb, var(--aqua) 50%, var(--rule)); font-size: .92rem; }

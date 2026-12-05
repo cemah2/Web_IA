@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Btn, Controls, Legend, Readout, Seg, Slider, Stage, fr, rng, useCanvas, useLoop, usePalette, useReducedMotion } from './ui';
+import { useChallenge } from './challenge';
 import { Plot } from './plot';
 
 /** Standard normal CDF (Zelen and Severo's approximation, absolute error below 7.5e-8). */
@@ -60,6 +61,7 @@ function Permutation() {
   useLoop(running, () => permute(reduced ? 200 : 25));
   const C = perms.current.filter((t) => Math.abs(t) >= Math.abs(obs) - 1e-12).length;
   const p = (C + 1) / (count + 1);
+  useChallenge('perm', count >= 1000 && p < 0.01);
   const ref = useCanvas((ctx, W, H) => {
     ctx.fillStyle = pal.stage; ctx.fillRect(0, 0, W, H);
     const all = [...A, ...B];
@@ -125,6 +127,7 @@ function Power() {
     for (let i = 0; i < M; i++) { const z1 = s + r.n(), z0 = r.n(); h1.push(2 * (1 - Phi(Math.abs(z1)))); h0.push(2 * (1 - Phi(Math.abs(z0)))); }
     return { h1, h0 };
   }, [delta, n, seed]);
+  useChallenge('n80', Math.abs(delta - 0.5) < 1e-6 && powerAt(n) >= 0.8);
   const rej1 = ps.h1.filter((p) => p < alpha).length / M, rej0 = ps.h0.filter((p) => p < alpha).length / M;
   let n80 = NaN;
   if (delta > 0) for (let m = 2; m <= 5000; m++) if (powerAt(m) >= 0.8) { n80 = m; break; }
@@ -178,6 +181,7 @@ function Multiple() {
   const [seed, setSeed] = useState(1);
   const [tally, setTally] = useState({ runs: 0, any: 0, anyB: 0 });
   const ps = useMemo(() => { const r = rng(seed * 7 + m); return Array.from({ length: m }, () => r.u()); }, [m, seed]);
+  useChallenge('bonferroni', m === 100 && tally.runs >= 500);
   const disc = ps.filter((p) => p < alpha).length, discB = ps.filter((p) => p < alpha / m).length;
   useEffect(() => { setTally({ runs: 0, any: 0, anyB: 0 }); }, [m, alpha]);
   const rerun = (k: number) => {

@@ -160,6 +160,9 @@ const label = c.repo === 'ia' ? (/^\d/.test(c.id) ? `Chapitre ${c.id}` : `Chapit
       </article>
     </div>
   </div>
+  <script is:inline define:vars={{ seenKey: c.key }}>
+    try { const s = JSON.parse(localStorage.getItem('atlas-seen') || '{}'); s[seenKey] = Date.now(); localStorage.setItem('atlas-seen', JSON.stringify(s)); } catch {}
+  </script>
 </Base>
 <style>
   .formulas li { margin: .5rem 0; }

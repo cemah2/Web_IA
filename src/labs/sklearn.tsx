@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Btn, Check, Controls, Legend, Readout, Seg, Select, Slider, Stage, fr, useCanvas, usePalette } from './ui';
+import { useChallenge } from './challenge';
 import { Plot, field, midTone, mixHex } from './plot';
 import { getPyodide } from './pyodide';
 
@@ -212,6 +213,8 @@ export default function SklearnLab() {
     if (a >= 0 && a < res.A.length && b >= 0 && b < res.B.length) pickCell(a, b);
   };
   const meanOf = (v: number[]) => v.reduce((s, x) => s + x, 0) / v.length;
+  useChallenge('cercles', data === 'circles' && !!res && ranCode === code && res.best_score >= 0.97);
+  useChallenge('fuite', !!leak && leak.leaky.reduce((s, x) => s + x, 0) / leak.leaky.length > 0.75);
   const stale = tab === 'grid' && !!res && ranCode !== code;
   return (
     <div className="lab-grid">

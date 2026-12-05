@@ -13,6 +13,8 @@ export interface Lab {
   explain: string;
   tech: '3D' | '2D' | 'ML en direct' | 'Simulation';
   flagship?: boolean;
+  /** Goals checked by the lab itself (see challenge.ts). */
+  challenges?: { id: string; text: string }[];
 }
 
 export const THEMES: Record<Theme, { title: string; blurb: string }> = {
@@ -99,6 +101,7 @@ export const labs: Lab[] = [
   },
   {
     slug: 'playground', title: 'Entraîner un réseau en direct', theme: 'reseaux', tech: 'ML en direct', flagship: true,
+    challenges: [{ id: 'spirale', text: 'Atteins 95 % de bonnes réponses en validation sur la spirale.' }, { id: 'sans-couche', text: 'Sépare les cercles à 95 % sans aucune couche cachée, en choisissant les features.' }],
     summary: 'Un MLP entraîné dans ton navigateur par rétropropagation : choisis les données, les couches, l\'activation et l\'optimiseur.',
     chapters: ['ia-16', 'ia-17', 'ia-18', 'ia-19', 'ia-20', 'ia-9', 'maths-m16', 'maths-m19'],
     predict: 'Sur la spirale, un réseau sans couche cachée peut-il dépasser 60 % de précision ? Combien de neurones cachés faut-il à ton avis ?',
@@ -141,6 +144,7 @@ export const labs: Lab[] = [
   },
   {
     slug: 'cnn-cifar', title: 'Ton CNN CIFAR-10 dans le navigateur', theme: 'archi', tech: 'ML en direct', flagship: true,
+    challenges: [{ id: 'erreur', text: 'Trouve une image de test que le réseau classe mal.' }],
     summary: 'Le modèle livré au mini-projet MP5 (85,8 % en validation) classe tes images ; ses cartes d\'activation s\'empilent en 3D.',
     chapters: ['ia-21', 'ia-24', 'ia-23', 'maths-m21', 'ia-b6'],
     predict: 'Une photo de chat en gros plan, recadrée en 32 × 32 pixels : le modèle dira-t-il « cat » ? Avec quelle confiance ?',
@@ -273,6 +277,7 @@ export const labs: Lab[] = [
   },
   {
     slug: 'surapprentissage', title: 'Overfitting : le degré du polynôme', theme: 'ml', tech: '2D',
+    challenges: [{ id: 'ridge', text: 'Avec un polynôme de degré 15, ramène l\'erreur de validation sous 0,15 grâce à la régularisation.' }],
     summary: 'L\'erreur d\'entraînement baisse toujours avec le degré ; l\'erreur de validation dessine un U.',
     chapters: ['ia-9', 'ia-8', 'maths-m09b', 'ia-12'],
     predict: 'Avec 16 points et un polynôme de degré 15, l\'erreur d\'entraînement vaut combien ? Et la validation ?',
@@ -450,6 +455,7 @@ export const labs: Lab[] = [
   },
   {
     slug: 'cartpole', title: 'CartPole appris en direct par gradient de politique', theme: 'rl', tech: 'ML en direct',
+    challenges: [{ id: 'manuel', text: 'Au clavier, tiens le bâton 10 secondes (500 pas).' }],
     summary: 'Une politique linéaire apprend à tenir un bâton en équilibre par REINFORCE ; tu peux aussi essayer au clavier.',
     chapters: ['ia-b8', 'maths-mb8', 'ia-26', 'maths-m26'],
     predict: 'Combien d\'épisodes faut-il à REINFORCE pour tenir 200 pas ? Et toi, au clavier, combien de secondes tiens-tu ?',
@@ -466,6 +472,7 @@ export const labs: Lab[] = [
   },
   {
     slug: 'nombres-flottants', title: 'Ce que stocke vraiment un nombre flottant', theme: 'bases', tech: '2D',
+    challenges: [{ id: 'max-f16', text: 'En basculant des bits, fabrique le plus grand float16 fini, 65 504.' }, { id: 'nan', text: 'Fabrique un NaN en basculant des bits.' }, { id: 'subnormal', text: 'Fabrique un nombre sous-normal en bfloat16.' }],
     summary: 'Les bits du signe, de l\'exposant et de la mantisse, en float32, float16, bfloat16 et FP8 ; l\'arrondi, la plage et la précision.',
     chapters: ['maths-r1', 'ia-0a', 'ia-24', 'ia-b7', 'maths-m05a'],
     predict: 'En float16, que vaut la somme de 0,1 ajouté 10 000 fois ? Plus, moins ou exactement 1 000 ?',
@@ -480,6 +487,7 @@ export const labs: Lab[] = [
   },
   {
     slug: 'systemes-lineaires', title: 'Systèmes linéaires : droites et plans', theme: 'bases', tech: '3D',
+    challenges: [{ id: 'loin', text: 'Deux inconnues : trouve deux droites presque parallèles dont le point commun est loin, à plus de 10 de l\'origine.' }, { id: 'prisme', text: 'Trois inconnues : trois plans qui se coupent deux à deux, sans aucun point commun aux trois.' }],
     summary: 'Deux équations sont deux droites, trois équations trois plans : un point, une droite, rien, selon le déterminant et les rangs.',
     chapters: ['maths-r2', 'maths-m09a', 'maths-m12a', 'ia-0b'],
     predict: 'Trois plans peuvent-ils se couper deux à deux sans avoir un seul point commun aux trois ?',
@@ -493,6 +501,7 @@ export const labs: Lab[] = [
   },
   {
     slug: 'fonctions', title: 'Transformer, composer, inverser une fonction', theme: 'bases', tech: '2D',
+    challenges: [{ id: 'double', text: 'Second degré : règle a, b et c pour obtenir une racine double.' }],
     summary: 'a · f(b (x − c)) + d, f ∘ g contre g ∘ f, la réciproque comme reflet, et la parabole avec son discriminant.',
     chapters: ['maths-r3', 'maths-r6', 'ia-0b', 'ia-17'],
     predict: 'Pour décaler la courbe de x² de 2 vers la droite, écris-tu (x − 2)² ou (x + 2)² ?',
@@ -521,6 +530,7 @@ export const labs: Lab[] = [
   },
   {
     slug: 'suites', title: 'Suites, limites et moyennes exponentielles', theme: 'bases', tech: '2D',
+    challenges: [{ id: 'cycle2', text: 'Trouve une valeur de r où la suite logistique alterne entre deux valeurs, sans converger.' }, { id: 'lent', text: 'Avec ε = 0,000001, règle une suite affine pour qu\'elle mette plus de 100 pas à rester dans la bande.' }],
     summary: 'La toile d\'araignée de uₙ₊₁ = f(uₙ), la bande ± ε de la limite, et les moyennes mobiles et exponentielles d\'Adam.',
     chapters: ['maths-r5', 'maths-r7', 'ia-19', 'maths-m22'],
     predict: 'Avec uₙ₊₁ = 0,5 uₙ + 1 et u₀ = 4,5, vers quelle valeur va la suite ? Et si u₀ = −3 ?',
@@ -535,6 +545,7 @@ export const labs: Lab[] = [
   },
   {
     slug: 'exp-log', title: 'Exponentielle, logarithme et échelles log', theme: 'bases', tech: '2D',
+    challenges: [{ id: 'e-millieme', text: 'Trouve combien de versements par an il faut pour que (1 + 1/n)ⁿ soit à moins de 0,001 de e.' }],
     summary: 'Le nombre e par les intérêts composés, les croissances comparées en échelles log et log-log, la sigmoïde et le logit.',
     chapters: ['maths-r6', 'maths-m06', 'ia-17', 'maths-m13a'],
     predict: 'Placer 1 € à 100 % par an, avec des intérêts versés chaque jour : obtient-on beaucoup plus que 2 € au bout d\'un an ?',
@@ -549,6 +560,7 @@ export const labs: Lab[] = [
   },
   {
     slug: 'information', title: 'Entropie, cross-entropy et divergence KL', theme: 'probas', tech: '2D', flagship: true,
+    challenges: [{ id: 'kl-infini', text: 'Rends KL(p‖q) infinie.' }, { id: 'huffman', text: 'Trouve une loi à au moins 3 issues dont le code de Huffman atteint exactement l\'entropie.' }, { id: 'independance', text: 'Construis une loi jointe non uniforme où X et Y sont indépendantes (information mutuelle nulle).' }],
     summary: 'Deux lois à modeler à la main : H(p, q) = H(p) + KL(p‖q) en barres, des codes de Huffman, et l\'information mutuelle de deux variables.',
     chapters: ['maths-m06', 'ia-6', 'ia-7', 'maths-m27', 'ia-25'],
     predict: 'KL(p‖q) et KL(q‖p) sont-elles égales ? Que se passe-t-il si q donne une probabilité nulle à une issue que p juge possible ?',
@@ -563,6 +575,7 @@ export const labs: Lab[] = [
   },
   {
     slug: 'bandit-manchot', title: 'Le bandit manchot : explorer ou exploiter', theme: 'rl', tech: 'Simulation',
+    challenges: [{ id: 'ucb', text: 'Règle c pour qu\'UCB ait le plus petit regret moyen des trois agents sur 200 parties.' }],
     summary: 'ε-greedy, UCB et Thompson jouent les mêmes machines à sous ; on compare leur regret, partie par partie et en moyenne.',
     chapters: ['ia-11', 'ia-26', 'maths-m04', 'ia-b8'],
     predict: 'Sur 1 000 tirages, lequel des trois agents perd le moins par rapport à celui qui connaîtrait le meilleur bras dès le départ ?',
@@ -577,6 +590,7 @@ export const labs: Lab[] = [
   },
   {
     slug: 'regles-ou-apprentissage', title: 'Règles écrites ou règles apprises : les manchots', theme: 'ml', tech: 'ML en direct', flagship: true,
+    challenges: [{ id: 'regles95', text: 'Écris deux règles qui classent au moins 95 % des manchots d\'entraînement (essaie d\'autres axes).' }, { id: 'arbre100', text: 'Fais pousser un arbre parfait sur l\'entraînement (100 %) : quelle profondeur faut-il, et que devient le test ?' }, { id: 'explosion', text: 'Fais exploser la boucle d\'entraînement avec un learning rate trop grand.' }],
     summary: 'Les règles d\'une biologiste, un arbre de décision qui apprend les siennes, et la boucle prédire, comparer, corriger d\'une droite.',
     chapters: ['ia-1', 'ia-8', 'ia-13', 'ia-9', 'ia-0b'],
     predict: 'Les trois règles de la biologiste (plus de 4 700 g : Gentoo ; sinon, bec de plus de 45 mm : Chinstrap ; sinon Adélie) : quelle part des manchots d\'entraînement classent-elles bien ?',
@@ -591,6 +605,7 @@ export const labs: Lab[] = [
   },
   {
     slug: 'transfer-learning', title: 'Réutiliser un réseau : linear probe et domaine', theme: 'archi', tech: 'ML en direct',
+    challenges: [{ id: 'un-exemple', text: 'Avec une seule image par classe, dépasse 60 % sur le test avec les features du bloc 3.' }, { id: 'pretraitement', text: 'Trouve l\'erreur de prétraitement qui fait tomber la tête d\'origine sous 15 %.' }],
     summary: 'Les embeddings du VGG du mini-projet MP5, figés, contre les pixels bruts : courbes d\'apprentissage, profondeur des features, domaine et prétraitement.',
     chapters: ['ia-b1', 'ia-21', 'ia-24', 'maths-m28', 'ia-b7'],
     predict: 'Avec une seule image étiquetée par classe, un k-NN sur les pixels fait-il mieux que le hasard (10 %) ? Et sur les features du dernier bloc ?',
@@ -605,6 +620,7 @@ export const labs: Lab[] = [
   },
   {
     slug: 'scikit-learn', title: 'scikit-learn en vrai : pipeline, GridSearchCV, fuite', theme: 'eval', tech: 'ML en direct',
+    challenges: [{ id: 'cercles', text: 'Atteins un score de validation croisée d\'au moins 0,97 sur les cercles.' }, { id: 'fuite', text: 'Montre la fuite : plus de 75 % de validation sur des labels tirés au hasard.' }],
     summary: 'Le vrai scikit-learn tourne dans ton navigateur : une recherche d\'hyperparamètres sur grille, et la fuite de données qui fait gagner un modèle sur du bruit.',
     chapters: ['ia-15', 'ia-12', 'ia-8', 'ia-14', 'ia-b9'],
     predict: 'Des labels tirés à pile ou face, 5 000 features de bruit : une validation croisée peut-elle annoncer 80 % d\'accuracy ?',
@@ -619,6 +635,7 @@ export const labs: Lab[] = [
 
   {
     slug: 'tests-statistiques', title: 'Tests, p-valeurs et puissance', theme: 'probas', tech: 'Simulation',
+    challenges: [{ id: 'perm', text: 'Trouve une expérience où le test par permutation donne p < 0,01 sur au moins 1 000 permutations.' }, { id: 'n80', text: 'Avec δ = 0,5, choisis le plus petit n qui atteint 80 % de puissance.' }, { id: 'bonferroni', text: 'Relance 500 fois 100 tests sans effet et compare les fausses découvertes avec et sans Bonferroni.' }],
     summary: 'Un test par permutation construit pas à pas, 2 000 expériences pour voir l\'erreur de type I et la puissance, et le piège des comparaisons multiples.',
     chapters: ['maths-m08', 'ia-b9', 'ia-3', 'maths-m02c', 'ia-2'],
     predict: 'Vingt tests sur des effets qui n\'existent pas, chacun au seuil de 5 % : quelle est la probabilité qu\'au moins un soit « significatif » ?',
@@ -633,6 +650,7 @@ export const labs: Lab[] = [
   },
   {
     slug: 'shapley', title: 'Les valeurs de Shapley, coalition par coalition', theme: 'eval', tech: '2D',
+    challenges: [{ id: 'nul', text: 'Trouve un point où une variable reçoit une valeur de Shapley nulle alors qu\'elle n\'est pas à sa référence.' }],
     summary: 'Les 8 coalitions de trois variables, les 6 ordres d\'arrivée et la cascade de f(r) à f(x) ; les gradients intégrés en regard.',
     chapters: ['maths-mb6', 'ia-b6', 'ia-14', 'maths-m05b'],
     predict: 'Avec f = 3 x₁ x₂ + x₃ et la référence 0, quelle part de l\'interaction x₁ x₂ revient à x₁ ?',
@@ -647,6 +665,7 @@ export const labs: Lab[] = [
   },
   {
     slug: 'tenseurs', title: 'Les axes d\'un tenseur', theme: 'algebre', tech: '3D',
+    challenges: [{ id: 'keepdims', text: 'Obtiens la moyenne par ligne de chaque couche, de forme (2, 3, 1).' }],
     summary: 'Un tableau (2, 3, 4) en cubes : l\'ordre C, sum et mean le long d\'un axe avec ou sans keepdims, reshape contre transpose, et la diffusion.',
     chapters: ['maths-m20', 'ia-20', 'ia-23', 'ia-0a', 'maths-m07'],
     predict: 'T a la forme (2, 3, 4). Quelle est la forme de T.sum(axis=1) ? Et celle de T.sum(axis=1, keepdims=True) ?',
@@ -661,6 +680,7 @@ export const labs: Lab[] = [
   },
   {
     slug: 'integrales-densites', title: 'Intégrales, densités et quantiles', theme: 'analyse', tech: '2D',
+    challenges: [{ id: 'simpson', text: 'Avec Simpson, passe sous 10⁻⁶ d\'erreur sur e^(−x²) avec au plus 40 morceaux.' }, { id: 'densite', text: 'Fais dépasser 1 à une densité de probabilité.' }],
     summary: 'Rectangles, trapèzes et Simpson sous une courbe, avec la vitesse de leurs erreurs ; une probabilité vue comme une aire et comme un saut de la fonction de répartition.',
     chapters: ['maths-m02a', 'ia-2', 'ia-3', 'maths-r7', 'maths-m02b'],
     predict: 'Diviser le pas h par 2 : par combien est divisée l\'erreur de la méthode des trapèzes ?',
@@ -675,6 +695,7 @@ export const labs: Lab[] = [
   },
   {
     slug: 'modele-de-langue', title: 'Un modèle de langue n-gramme et sa perplexité', theme: 'llm', tech: 'ML en direct',
+    challenges: [{ id: 'ppl5', text: 'Descends sous une perplexité de 5 sur la fin du roman.' }],
     summary: 'Un modèle de caractères appris dans ton navigateur sur Holmes ou Verne : il génère du texte avec une température, et sa perplexité se mesure sur la fin du roman.',
     chapters: ['ia-b11', 'maths-m06', 'ia-22', 'ia-b2', 'ia-4'],
     predict: 'Un modèle qui regarde les 6 caractères précédents est-il meilleur sur la fin du roman qu\'un modèle qui en regarde 3 ?',
@@ -690,6 +711,7 @@ export const labs: Lab[] = [
   },
   {
     slug: 'lstm-memoire', title: 'RNN contre LSTM : garder un signal 40 pas', theme: 'archi', tech: 'Simulation',
+    challenges: [{ id: 'garder', text: 'Avec un bruit d\'au moins 0,5, règle le LSTM pour qu\'il garde 80 % du signal après 39 pas.' }, { id: 'rnn', text: 'Avec un bruit d\'au moins 0,3, fais garder le signal au RNN (état final au-dessus de 0,5).' }],
     summary: 'Un signal au pas 0, puis du bruit : l\'état d\'un RNN l\'oublie ou dérive, la cellule d\'un LSTM le garde, et le gradient à travers le temps le montre.',
     chapters: ['ia-22', 'maths-m22', 'ia-18', 'ia-17'],
     predict: 'Avec un poids récurrent w = 0,9, que reste-t-il du signal dans l\'état du RNN après 40 pas ? Et dans la cellule d\'un LSTM dont la porte d\'oubli vaut 0,95 ?',

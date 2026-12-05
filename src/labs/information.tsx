@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Btn, Controls, Legend, Readout, Seg, Slider, Stage, fr, useCanvas, usePalette } from './ui';
+import { useChallenge } from './challenge';
 import { Plot } from './plot';
 
 type Unit = 'bits' | 'nats';
@@ -59,6 +60,8 @@ function EntropyTab({ unit }: { unit: Unit }) {
   const codeP = useMemo(() => huffman(p), [p]);
   const codeQ = useMemo(() => huffman(q), [q]);
   const Lp = p.reduce((s, x, i) => s + (x > 0 ? x * (codeP[i]?.length ?? Infinity) : 0), 0);
+  useChallenge('kl-infini', !Number.isFinite(v.klpq));
+  useChallenge('huffman', n >= 3 && Math.abs(p.reduce((s, x, i) => s + (x > 0 ? x * (codeP[i]?.length ?? 0) : 0), 0) - H(p, 'bits')) < 1e-6);
   const Lpq = p.reduce((s, x, i) => s + (x > 0 ? x * (codeQ[i] == null ? Infinity : codeQ[i]!.length) : 0), 0);
   const ref = useCanvas((ctx, W, Hh) => {
     ctx.fillStyle = pal.stage; ctx.fillRect(0, 0, W, Hh);
@@ -182,6 +185,7 @@ function MutualTab({ unit }: { unit: Unit }) {
   const py = P[0].map((_, j) => P.reduce((s, r) => s + r[j], 0));
   const hx = H(px, unit), hy = H(py, unit), hxy = H(P.flat(), unit);
   const I = Math.max(0, hx + hy - hxy);
+  useChallenge('independance', I < 1e-6 && M.flat().some((x) => x !== M[0][0]));
   const ref = useCanvas((ctx, W, Hh) => {
     ctx.fillStyle = pal.stage; ctx.fillRect(0, 0, W, Hh);
     const wide = W > 640;

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Controls, Legend, Readout, Seg, Select, Slider, Stage, fr, useCanvas, usePalette } from './ui';
+import { useChallenge } from './challenge';
 import { Plot } from './plot';
 
 type Fn = { label: string; f: (x: number) => number; a: number; b: number; y: [number, number] };
@@ -37,6 +38,7 @@ function Riemann() {
   const F = FNS[k];
   const exact = useMemo(() => quad(F.f, F.a, F.b, 20000, 'simpson'), [k]);
   const approx = quad(F.f, F.a, F.b, n, m);
+  useChallenge('simpson', k === 'gauss' && m === 'simpson' && n <= 40 && Math.abs(approx - exact) < 1e-6);
   const errs = useMemo(() => {
     const ns = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 200];
     return METHS.map(([mm]) => ns.map((q) => [q, Math.abs(quad(F.f, F.a, F.b, q, mm) - exact)] as [number, number]));
@@ -130,6 +132,7 @@ function Density() {
   const lo2 = Math.min(a, b), hi2 = Math.max(a, b);
   const prob = F(hi2) - F(lo2);
   const pmax = Math.max(...pdf);
+  useChallenge('densite', pmax > 1);
   const ref = useCanvas((ctx, W, H) => {
     ctx.fillStyle = pal.stage; ctx.fillRect(0, 0, W, H);
     const h1 = H * 0.56;

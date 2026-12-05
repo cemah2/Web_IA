@@ -2,9 +2,11 @@
 import Base from '../../layouts/Base.astro';
 import LabHost from '../../labs/LabHost.tsx';
 import { Predict, Observe } from '../../components/LabNotes.tsx';
+import Challenges from '../../components/Challenges.tsx';
 import { labs, labBySlug, THEMES } from '../../labs/registry';
-import { byKey, chapterUrl, url } from '../../lib/data';
-import { md } from '../../lib/md';
+import { byKey, chapterUrl, url, exerciseById, EX_TYPES } from '../../lib/data';
+import { LAB_EXERCISES } from '../../labs/exercises';
+import { md, mdi } from '../../lib/md';
 
 export function getStaticPaths() {
   return labs.map((l) => ({ params: { slug: l.slug } }));
@@ -12,6 +14,7 @@ export function getStaticPaths() {
 const lab = labBySlug.get(Astro.params.slug!)!;
 const chs = lab.chapters.map((k) => byKey.get(k)).filter(Boolean);
 const same = labs.filter((l) => l.theme === lab.theme && l.slug !== lab.slug);
+const exs = (LAB_EXERCISES[lab.slug] ?? []).map((id) => exerciseById.get(id)).filter(Boolean);
 ---
 <Base title={lab.title} section="labs" description={lab.summary}>
   <div class="wrap page">
@@ -28,12 +31,33 @@ const same = labs.filter((l) => l.theme === lab.theme && l.slug !== lab.slug);
       </LabHost>
     </div>
     <div class="lab-text">
-      <Observe client:load slug={lab.slug} items={lab.observe} />
+      <div>
+        {lab.challenges && lab.challenges.length > 0 && <Challenges client:load slug={lab.slug} items={lab.challenges} />}
+        <Observe client:load slug={lab.slug} items={lab.observe} />
+      </div>
       <section class="prose">
         <h2>Ce qui se passe</h2>
         <Fragment set:html={md(lab.explain)} />
       </section>
     </div>
+    {exs.length > 0 && (
+      <section class="notebook-ex" data-pagefind-ignore>
+        <h2>Dans le notebook</h2>
+        <p class="muted small">Les exercices que ce lab prépare. Le lien ouvre le notebook dans Colab, à la cellule de l'exercice ; travaille dans ta copie, comme l'explique le workbook.</p>
+        <ul class="list-rows">
+          {exs.map((e) => {
+            const c = byKey.get(e!.chapter)!;
+            return (
+              <li><a class="row" href={e!.url} target="_blank" rel="noopener">
+                <span class="rid">Ex {e!.id}</span>
+                <span><span class="rtitle" set:html={mdi(e!.title, { repo: c.repo, baseDir: c.dir })} /><span class="rsub">{c.id} · {c.title}</span></span>
+                <span class="rmeta">{e!.type} {EX_TYPES[e!.type] ?? ''}{e!.stars ? ` · ${'★'.repeat(e!.stars)}` : ''}{e!.minutes ? ` · ${e!.minutes} min` : ''}</span>
+              </a></li>
+            );
+          })}
+        </ul>
+      </section>
+    )}
     {same.length > 0 && (
       <section data-pagefind-ignore>
         <h2>Dans le même thème</h2>
@@ -43,8 +67,13 @@ const same = labs.filter((l) => l.theme === lab.theme && l.slug !== lab.slug);
       </section>
     )}
   </div>
+  <script is:inline define:vars={{ seenLab: lab.slug }}>
+    try { const s = JSON.parse(localStorage.getItem('atlas-labs-seen') || '{}'); s[seenLab] = Date.now(); localStorage.setItem('atlas-labs-seen', JSON.stringify(s)); } catch {}
+  </script>
 </Base>
 <style>
+  .notebook-ex { margin-top: 2rem; }
+  .notebook-ex .rid { font-family: var(--sans); font-weight: 700; color: var(--ia); white-space: nowrap; }
   .lab-text { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; }
   @media (max-width: 900px) { .lab-text { grid-template-columns: 1fr; } }
 </style>

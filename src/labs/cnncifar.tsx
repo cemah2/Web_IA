@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Html, Scene } from './three-common';
 import { Btn, Check, Controls, Readout, Slider, Stage, fr, usePalette } from './ui';
+import { useChallenge } from './challenge';
 
 const FR = ['avion', 'automobile', 'oiseau', 'chat', 'cerf', 'chien', 'grenouille', 'cheval', 'bateau', 'camion'];
 type Layer = { type: string; cin?: number; cout?: number; k?: number; w?: number; b?: number; in?: number; out?: number; stage?: number };
@@ -231,6 +232,8 @@ export default function CnnCifar() {
     im.src = URL.createObjectURL(f);
   };
 
+  const top0 = result ? result.probs.indexOf(Math.max(...result.probs)) : -1;
+  useChallenge('erreur', !!result && !!pick && top0 >= 0 && top0 !== pick.row);
   if (err) return <div className="lab-loading">{err}</div>;
   const probs = result?.probs ?? Array(10).fill(0);
   const order = probs.map((p, i) => [p, i] as [number, number]).sort((a, b) => b[0] - a[0]);

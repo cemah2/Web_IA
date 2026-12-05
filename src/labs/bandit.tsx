@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Btn, Controls, Legend, Readout, Seg, Slider, Stage, fr, rng, useCanvas, useLoop, usePalette, useReducedMotion } from './ui';
+import { useChallenge } from './challenge';
 import { Plot } from './plot';
 
 type Algo = 'eps' | 'ucb' | 'ts';
@@ -106,6 +107,7 @@ export default function Bandit() {
     }
     setAvg(out);
   };
+  useChallenge('ucb', !!avg && avg.ucb[T] < Math.min(avg.eps[T], avg.ts[T]));
   const colors: Record<Algo, string> = { eps: pal.orange, ucb: pal.aqua, ts: pal.violet };
   const shown = agents.current.find((a) => a.algo === view);
   const best = probs.indexOf(Math.max(...probs));

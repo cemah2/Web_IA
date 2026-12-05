@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Scene } from './three-common';
 import { Btn, Controls, Legend, Readout, Seg, Slider, Stage, fr, rng, useCanvas, usePalette } from './ui';
+import { useChallenge } from './challenge';
 import { Plot } from './plot';
 
 // CartPole dynamics (Barto, Sutton and Anderson 1983, as in Gymnasium): state (x, ẋ, θ, θ̇), action push left or right.
@@ -64,6 +65,7 @@ export default function CartPole() {
   const [manualT, setManualT] = useState(0);
   const pRight = (s: number[]) => { const z = feats(s).reduce((t, f, i) => t + f * theta.current[i], 0); return 1 / (1 + Math.exp(-z)); };
   const reset = () => { theta.current = [0, 0, 0, 0, 0]; setReturns([]); };
+  useChallenge('manuel', mode === 'manual' && manualT >= 500);
   // training loop: a few episodes per animation frame
   useEffect(() => {
     if (!training || mode !== 'train') return;
