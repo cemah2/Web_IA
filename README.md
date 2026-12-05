@@ -17,6 +17,8 @@ Une vitrine interactive pour deux cours en français, à faire seul :
 - **Une carte 3D** des chapitres et de leurs prérequis.
 - **Glossaire, formulaire, flashcards** (répétition espacée FSRS), recherche plein texte.
 - **Ma progression** : chapitres vus, labs, défis réussis, flashcards, avec une sauvegarde à exporter et réimporter.
+- **Les notebooks de workbookMaths dans le navigateur** (JupyterLite, noyau Pyodide) : sans compte ni installation,
+  les vérifications `wbm.check` et les tests de `mymath` y tournent ; les solutions ne sont pas publiées.
 - **Hors ligne et installable** : les pages ouvertes sont gardées, et la page « Hors ligne » télécharge tout le site
   (26 Mo, 93 Mo avec les figures) ; l'Atlas s'installe comme une application.
 
@@ -32,6 +34,8 @@ pip install numpy
 npm ci
 npm run data      # scripts/extract.py, convert_cifar.py, embeddings.py → src/data/generated, public/wb, public/data
 npm run dev       # http://localhost:4321/Web_IA/
+pip install jupyterlite-core==0.8.8 jupyterlite-pyodide-kernel==0.8.7 jupyter-server
+python3 scripts/jupyterlite.py   # facultatif : les notebooks de workbookMaths dans public/jupyterlite/
 npm run build     # astro build, puis l'index Pagefind, puis scripts/pwa.mjs (service worker et copie hors ligne)
 ```
 
@@ -54,6 +58,7 @@ npm run build && npm test          # en local : npx playwright install chromium 
 | `src/labs/` | les labs (React, Three.js) et leur catalogue `registry.ts` |
 | `src/components/` | recherche, flashcards, carte des notions, ligne du parcours |
 | `scripts/pwa.mjs`, `scripts/sw-template.js` | après la construction : `dist/sw.js` (pages en réseau d'abord, scripts gardés, Pyodide gardé après la première utilisation) et `dist/offline-pack.json` (la liste des fichiers de la copie hors ligne, avec leur empreinte pour ne retélécharger que ce qui change) |
+| `scripts/jupyterlite.py` | les notebooks d'exercices de workbookMaths pour JupyterLite : notebooks, énoncés, indices, `wbm`, squelettes de `mymath` et tests ; jamais `solutions/`. Comme Pyodide ne lance pas de processus, `python -m pytest` tourne dans le noyau ; une cellule ajoutée charge les paquets des tests, et les cellules qui comparent à la référence (non publiée) le disent |
 | `src/styles/global.css` | le design system (palette des workbooks, réglure Séyès, marge rouge) |
 
 ## Ajouter un lab

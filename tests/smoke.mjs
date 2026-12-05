@@ -14,7 +14,7 @@ const BASE = '/Web_IA/';
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.woff': 'font/woff',
-  '.bin': 'application/octet-stream', '.sqlite': 'application/octet-stream', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
+  '.bin': 'application/octet-stream', '.ipynb': 'application/json', '.md': 'text/markdown; charset=utf-8', '.py': 'text/x-python', '.sqlite': 'application/octet-stream', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
 
 /** A static server for dist/ under /Web_IA/, as on GitHub Pages. */
 function serve() {
@@ -135,6 +135,30 @@ async function checkOffline(browser, origin) {
   console.log('hors ligne vérifié');
 }
 
+/** JupyterLite: no solution among its files, every chapter link points to a notebook, a notebook opens. */
+async function checkJupyterLite(browser, origin) {
+  const lite = join(DIST, 'jupyterlite');
+  if (!existsSync(lite)) { console.log('note : pas de JupyterLite dans dist/ (python3 scripts/jupyterlite.py)'); return; }
+  for await (const f of walk(join(lite, 'files'))) {
+    if (/solution|mymath_ref|mes_reponses/i.test(f.slice(lite.length))) fail('jupyterlite', `fichier de solution publié : ${f.slice(lite.length)}`);
+  }
+  let n = 0;
+  for (const dir of await readdir(join(DIST, 'chapitres', 'maths'))) {
+    const html = await readFile(join(DIST, 'chapitres', 'maths', dir, 'index.html'), 'utf8').catch(() => '');
+    for (const m of html.matchAll(/jupyterlite\/notebooks\/index\.html\?path=([^"&]+)/g)) {
+      n++;
+      if (!existsSync(join(lite, 'files', decodeURIComponent(m[1])))) fail('jupyterlite', `notebook absent : ${m[1]} (chapitre ${dir})`);
+    }
+  }
+  const page = await browser.newPage();
+  try {
+    await page.goto(`${origin}${BASE}jupyterlite/notebooks/index.html?path=workbookMaths/chapitres/m18_retropropagation/03_notebook.ipynb`, { waitUntil: 'load', timeout: 60_000 });
+    await page.waitForSelector('.jp-Notebook .jp-Cell', { timeout: 60_000 });
+  } catch (e) { fail('jupyterlite', `le notebook ne s'ouvre pas : ${String(e.message ?? e).split('\n')[0]}`); }
+  await page.close();
+  console.log(`JupyterLite vérifié (${n} liens de chapitre)`);
+}
+
 const server = await serve();
 const origin = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -142,6 +166,7 @@ const t0 = Date.now();
 if (!only) await checkLinks();
 if (!existsSync(join(DIST, 'pagefind', 'pagefind.js'))) fail('recherche', 'index Pagefind absent');
 if (!only) await checkOffline(browser, origin);
+if (!only) await checkJupyterLite(browser, origin);
 
 const labsDir = join(DIST, 'labs');
 const slugs = (await readdir(labsDir, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name).filter((s) => !only || only.includes(s));

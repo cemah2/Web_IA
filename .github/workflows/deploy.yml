@@ -35,12 +35,14 @@ jobs:
           python-version: '3.12'
       - name: Dépendances
         run: |
-          pip install numpy
+          pip install numpy jupyterlite-core==0.8.8 jupyterlite-pyodide-kernel==0.8.7 jupyter-server
           npm ci
       - name: Extraire les données des workbooks
         run: npm run data
       - name: Vérifier que le lab de transfer learning suit le modèle du MP5
         run: python3 scripts/check_transfer.py --regenerate
+      - name: Préparer les notebooks de workbookMaths pour le navigateur (JupyterLite, sans les solutions)
+        run: python3 scripts/jupyterlite.py
       - name: Construire le site, l'index de recherche et la version hors ligne
         run: |
           npx astro build

@@ -110,6 +110,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin === self.location.origin) {
     if (!url.pathname.startsWith(BASE) || url.pathname === BASE + 'sw.js') return;
+    if (url.pathname.startsWith(BASE + 'jupyterlite/')) return; // JupyterLite has its own service worker
     if (req.mode === 'navigate') return event.respondWith(navigate(event, url));
     if (url.pathname.startsWith(BASE + '_astro/')) return event.respondWith(cacheFirst(req, ASSETS));
     return event.respondWith(staleWhileRevalidate(event, DATA));

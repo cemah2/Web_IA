@@ -1,4 +1,6 @@
 ---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import Base from '../../../layouts/Base.astro';
 import { chapters, byKey, chapterUrl, figUrl, fmtHours, neighbours, repoName, resolveRef, usedBy, url, explorers, EX_TYPES, type Chapter } from '../../../lib/data';
 import { md, mdi } from '../../../lib/md';
@@ -8,6 +10,9 @@ export function getStaticPaths() {
   return chapters.filter((c) => c.kind === 'chapter').map((c) => ({ params: { repo: c.repo, slug: c.slug }, props: { key: c.key } }));
 }
 const c = byKey.get(Astro.props.key) as Chapter;
+// workbookMaths notebooks also run in the browser (JupyterLite, built by scripts/jupyterlite.py)
+const lite = c.repo === 'maths' && c.colab && existsSync(join(process.cwd(), 'public', 'jupyterlite', 'jupyter-lite.json'))
+  ? url(`jupyterlite/notebooks/index.html?path=workbookMaths/${c.dir}/03_notebook.ipynb`) : null;
 const opts = { repo: c.repo, baseDir: c.dir, slug: c.slug };
 const { prev, next } = neighbours(c);
 const reqs = c.requires.map((r) => ({ ...r, ch: resolveRef(r.from, c.repo) }));
@@ -42,6 +47,7 @@ const label = c.repo === 'ia' ? (/^\d/.test(c.id) ? `Chapitre ${c.id}` : `Chapit
           <div class="btn-row" style="flex-direction:column;align-items:stretch">
             <a class="btn btn-primary" href={c.github} target="_blank" rel="noopener">Lire la fiche complète sur GitHub</a>
             {c.colab && <a class="btn btn-ghost" href={c.colab} target="_blank" rel="noopener">Ouvrir le notebook dans Colab</a>}
+            {lite && <a class="btn btn-ghost" href={lite} target="_blank" rel="noopener" title="Python tourne dans la page, sans compte ni installation ; ton travail reste dans ce navigateur">Faire le notebook dans le navigateur</a>}
             <a class="btn btn-ghost" href={c.githubDir} target="_blank" rel="noopener">Le dossier du chapitre</a>
           </div>
         </div>

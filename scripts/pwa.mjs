@@ -15,7 +15,7 @@ const walk = (dir) => readdirSync(dir).flatMap((n) => {
 const files = [];
 for (const p of walk(DIST)) {
   const rel = relative(DIST, p).split('\\').join('/');
-  if (rel === 'sw.js' || rel === 'offline-pack.json' || rel === '404.html') continue;
+  if (rel === 'sw.js' || rel === 'offline-pack.json' || rel === '404.html' || rel.startsWith('jupyterlite/')) continue;
   const buf = readFileSync(p);
   const size = buf.length;
   if (rel.startsWith('_astro/') && size > BIG) continue;

@@ -4,7 +4,9 @@ dist/
 public/wb/
 public/data/
 public/pagefind/
+public/jupyterlite/
 src/data/generated/
 .DS_Store
 __pycache__/
 *.pyc
+build/
