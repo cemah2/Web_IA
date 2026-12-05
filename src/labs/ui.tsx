@@ -188,3 +188,16 @@ export function rng(seed = 1) {
   };
   return { u, n };
 }
+
+/** Keyboard access to a grid drawn on a canvas: arrows move a focus cell, Enter or Space activates it. */
+export function useGridKeys(rows: number, cols: number, onActivate: (r: number, c: number, e: React.KeyboardEvent) => void) {
+  const [cell, setCell] = useState<[number, number]>([0, 0]);
+  const [focused, setFocused] = useState(false);
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const [r, c] = cell;
+    const moves: Record<string, [number, number]> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+    if (moves[e.key]) { e.preventDefault(); setCell([Math.max(0, Math.min(rows - 1, r + moves[e.key][0])), Math.max(0, Math.min(cols - 1, c + moves[e.key][1]))]); }
+    else if (e.key === 'Enter' || e.key === ' ' || e.key === '+' || e.key === '-' || e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); onActivate(r, c, e); }
+  };
+  return { cell: focused ? cell : null, props: { tabIndex: 0, onKeyDown, onFocus: () => setFocused(true), onBlur: () => setFocused(false) } };
+}

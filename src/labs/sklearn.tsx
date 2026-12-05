@@ -237,6 +237,11 @@ export default function SklearnLab() {
           <Check label="2e feature en centaines (× 100)" checked={wide} onChange={(v) => { setWide(v); setRes(null); }} />
           <Check label="StandardScaler dans le pipeline" checked={scale} onChange={(v) => { setScale(v); setRes(null); }} />
           <Slider label="Folds de validation croisée" value={folds} min={2} max={10} step={1} onChange={(v) => setFolds(Math.round(v))} format={(v) => String(v)} />
+          {res && <div className="ctl"><span className="lbl">Modèle à dessiner (comme un clic dans le tableau)</span>
+            <div style={{ display: 'flex', gap: '.4rem', flexWrap: 'wrap' }}>
+              <select className="inline" aria-label={MODELS[model].a[2]} value={res.cell.a} onChange={(e) => pickCell(+e.target.value, res.cell.b)}>{res.A.map((v, i) => <option key={i} value={i}>{MODELS[model].a[2]} = {v}</option>)}</select>
+              <select className="inline" aria-label={MODELS[model].b[2]} value={res.cell.b} onChange={(e) => pickCell(res.cell.a, +e.target.value)}>{res.B.map((v, i) => <option key={i} value={i}>{MODELS[model].b[2]} = {v}</option>)}</select>
+            </div></div>}
           {res && <Seg label="Tableau" value={show} onChange={setShow} options={[['val', 'validation'], ['tr', 'entraînement']]} />}
           {res && <Legend items={[[pal.orange, 'meilleure case (validation)'], [pal.ink, 'modèle dessiné', 'dash']]} />}
           {res && <Readout>

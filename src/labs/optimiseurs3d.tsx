@@ -309,6 +309,11 @@ export default function Optimiseurs3D() {
         <Slider label="β du momentum" value={beta} min={0} max={0.99} step={0.01} onChange={setBeta} />
         <Slider label="Bruit du gradient (SGD stochastique)" value={noise} min={0} max={3} step={0.05} onChange={setNoise} />
         <Slider label="Vitesse" value={speed} min={0.1} max={4} step={0.1} onChange={setSpeed} format={(v) => `× ${fr(v, 1)}`} />
+        <details className="kbd-alt">
+          <summary>Choisir le départ au clavier</summary>
+          <Slider label="départ x" value={race.start[0]} min={s.dom[0]} max={s.dom[1]} step={0.05} onChange={(v) => { race.setStart([v, race.start[1]]); setRunning(true); }} />
+          <Slider label="départ y" value={race.start[1]} min={s.dom[2]} max={s.dom[3]} step={0.05} onChange={(v) => { race.setStart([race.start[0], v]); setRunning(true); }} />
+        </details>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           <Btn primary onClick={() => setRunning((r) => !r)}>{running ? 'Pause' : 'Reprendre'}</Btn>
           <Btn onClick={() => { race.reset(); setRunning(true); }}>Recommencer</Btn>

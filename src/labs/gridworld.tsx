@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Btn, Controls, Readout, Seg, Slider, Stage, fr, rng, useCanvas, usePalette } from './ui';
+import { Btn, Controls, Readout, Seg, Slider, Stage, fr, rng, useCanvas, usePalette, useGridKeys } from './ui';
 
 type Cell = 'vide' | 'mur' | 'but' | 'piege';
 const W = 8, H = 6;
@@ -70,6 +70,7 @@ export default function Gridworld() {
     if (mx - Math.min(...vals) < 1e-9) return -1;
     return vals.indexOf(mx);
   };
+  const keys = useGridKeys(H, W, (r, c) => setGrid((g) => g.map((v, i) => (i === r * W + c ? (v === brush ? 'vide' : brush) : v))));
   const ref = useCanvas((ctx, Wc, Hc) => {
     ctx.fillStyle = pal.stage; ctx.fillRect(0, 0, Wc, Hc);
     const c = Math.min((Wc - 20) / W, (Hc - 20) / H), ox = (Wc - c * W) / 2, oy = (Hc - c * H) / 2;
@@ -89,7 +90,8 @@ export default function Gridworld() {
       ctx.font = `${c * 0.17}px "Atkinson Hyperlegible Next", sans-serif`; ctx.fillStyle = pal.ink2; ctx.fillText(fr(value(s), 2), x + c / 2, y + c * 0.8);
     }
     if (algo === 'q') { const s = agent.current, x = ox + (s % W) * c, y = oy + Math.floor(s / W) * c; ctx.fillStyle = pal.orange; ctx.beginPath(); ctx.arc(x + c / 2, y + c / 2, c * 0.14, 0, Math.PI * 2); ctx.fill(); }
-  }, [pal, grid, iters, algo]);
+    if (keys.cell) { const [r, q] = keys.cell; ctx.strokeStyle = pal.magenta; ctx.lineWidth = 3; ctx.strokeRect(ox + q * c + 2, oy + r * c + 2, c - 4, c - 4); ctx.lineWidth = 1; }
+  }, [pal, grid, iters, algo, keys.cell?.[0], keys.cell?.[1]]);
   const click = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const rc = e.currentTarget.getBoundingClientRect(), Wc = rc.width, Hc = rc.height;
     const c = Math.min((Wc - 20) / W, (Hc - 20) / H), ox = (Wc - c * W) / 2, oy = (Hc - c * H) / 2;
@@ -100,7 +102,7 @@ export default function Gridworld() {
   return (
     <div className="lab-grid">
       <Stage height={480} overlay={<>{algo === 'vi' ? `${iters} balayages de Bellman` : `${iters} pas d'expérience`}</>} hint="Clique une case pour la modifier">
-        <canvas ref={ref} onClick={click} style={{ width: '100%', height: '100%', display: 'block', cursor: 'pointer' }} aria-label="Monde en grille, valeurs et politique" />
+        <canvas ref={ref} onClick={click} {...keys.props} style={{ width: '100%', height: '100%', display: 'block', cursor: 'pointer' }} aria-label="Monde en grille, valeurs et politique. Au clavier : flèches pour choisir une case, Entrée pour la modifier." />
       </Stage>
       <Controls>
         <Seg label="Algorithme" value={algo} options={[['vi', 'Itération de la valeur'], ['q', 'Q-learning']]} onChange={setAlgo} />

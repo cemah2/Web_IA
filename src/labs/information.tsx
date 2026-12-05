@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
-import { Btn, Controls, Legend, Readout, Seg, Slider, Stage, fr, useCanvas, usePalette } from './ui';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Btn, Controls, Legend, Readout, Seg, Slider, Stage, fr, useCanvas, useGridKeys, usePalette } from './ui';
 import { useChallenge } from './challenge';
 import { Plot } from './plot';
 
@@ -51,6 +51,8 @@ function EntropyTab({ unit }: { unit: Unit }) {
   const [pq, setPQ] = useState<[number[], number[]]>(() => PRESETS['p biaisée, q uniforme'](4));
   const [p, q] = pq;
   const drag = useRef<{ which: 0 | 1; i: number } | null>(null);
+  const [sel, setSel] = useState(0);
+  useEffect(() => { if (sel >= n) setSel(0); }, [n]);
   const geo = useRef<{ pl: Plot | null }>({ pl: null });
   const ymax = Math.max(0.55, Math.min(1, Math.max(...p, ...q) * 1.15));
   const v = useMemo(() => ({
@@ -152,6 +154,12 @@ function EntropyTab({ unit }: { unit: Unit }) {
         <p className="small muted" style={{ margin: 0 }}>Fais glisser le haut d'une barre bleue (p) ou orange (q) : les autres s'ajustent pour que la somme reste 1.</p>
         <Slider label="Nombre d'issues" value={n} min={2} max={8} step={1} onChange={(m) => changeN(Math.round(m))} format={(m) => String(m)} />
         <div className="seg">{Object.keys(PRESETS).map((k) => <button key={k} onClick={() => setPQ(PRESETS[k](n))}>{k}</button>)}</div>
+        <details className="kbd-alt">
+          <summary>Régler au clavier</summary>
+          <Seg label="Issue" value={String(sel)} onChange={(v) => setSel(+v)} options={p.map((_, i) => [String(i), LETTERS[i]] as [string, string])} />
+          <Slider label={`p(${LETTERS[sel]})`} value={p[sel] ?? 0} min={0} max={1} step={0.01} onChange={(v) => setPQ(([a, b]) => [setProb(a, sel, v), b])} />
+          <Slider label={`q(${LETTERS[sel]})`} value={q[sel] ?? 0} min={0} max={1} step={0.01} onChange={(v) => setPQ(([a, b]) => [a, setProb(b, sel, v)])} />
+        </details>
         <Btn onClick={() => setPQ(([a, b]) => [b, a])}>Échanger p et q</Btn>
         <Legend items={[[pal.blue, 'p, la vraie loi des données'], [pal.orange, 'q, le modèle'], [pal.violet, 'Jensen-Shannon']]} />
         <Readout>
@@ -186,6 +194,7 @@ function MutualTab({ unit }: { unit: Unit }) {
   const hx = H(px, unit), hy = H(py, unit), hxy = H(P.flat(), unit);
   const I = Math.max(0, hx + hy - hxy);
   useChallenge('independance', I < 1e-6 && M.flat().some((x) => x !== M[0][0]));
+  const keys = useGridKeys(4, 4, (i, j, e) => { const dec = e.key === '-' || e.key === 'Delete' || e.key === 'Backspace'; setM((m) => m.map((row, a) => row.map((v, b) => (a === i && b === j ? Math.max(0, v + (dec ? -1 : 1)) : v)))); });
   const ref = useCanvas((ctx, W, Hh) => {
     ctx.fillStyle = pal.stage; ctx.fillRect(0, 0, W, Hh);
     const wide = W > 640;
@@ -212,6 +221,7 @@ function MutualTab({ unit }: { unit: Unit }) {
       ctx.fillRect(x0 + k * c + c * 0.2, y0 + 4 * c + 8, c * 0.6, py[k] * c * 2.2);
       ctx.globalAlpha = 1; ctx.fillStyle = pal.ink2;
     }
+    if (keys.cell) { ctx.strokeStyle = pal.magenta; ctx.lineWidth = 3; ctx.strokeRect(x0 + keys.cell[1] * c + 2, y0 + keys.cell[0] * c + 2, c - 4, c - 4); ctx.lineWidth = 1; }
     ctx.textAlign = 'left'; ctx.fillText('p(x)', x0 + 4 * c + 8, y0 - 12);
     ctx.fillText('p(y)', x0 + 4 * c + 8, y0 + 4 * c + 20);
     // MacKay's diagram
@@ -231,7 +241,7 @@ function MutualTab({ unit }: { unit: Unit }) {
     ctx.fillText(`H(Y) = ${fr(hy, 3)}`, ox + (hx - I) * s, oy + 120);
     bar(oy + 124, hx - I, hx, pal.violet, 0.85, 'I(X ; Y)');
     bar(oy + 124, hx, hxy, pal.orange, 0.5, 'H(Y | X)');
-  }, [pal, M, unit]);
+  }, [pal, M, unit, keys.cell?.[0], keys.cell?.[1]]);
   const click = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const g = geo.current; if (!g) return;
     const r = e.currentTarget.getBoundingClientRect();
@@ -244,11 +254,11 @@ function MutualTab({ unit }: { unit: Unit }) {
   return (
     <div className="lab-grid">
       <Stage height={440}>
-        <canvas ref={ref} style={{ width: '100%', height: '100%', display: 'block' }} onClick={click} onContextMenu={click}
-          aria-label="Loi jointe de X et Y, et le diagramme des entropies" />
+        <canvas ref={ref} style={{ width: '100%', height: '100%', display: 'block' }} onClick={click} onContextMenu={click} {...keys.props}
+          aria-label="Loi jointe de X et Y, et le diagramme des entropies. Au clavier : flèches pour choisir une case, + pour ajouter du poids, − pour en retirer." />
       </Stage>
       <Controls>
-        <p className="small muted" style={{ margin: 0 }}>Clique une case pour lui ajouter du poids, Maj + clic (ou clic droit) pour en retirer.</p>
+        <p className="small muted" style={{ margin: 0 }}>Clique une case pour lui ajouter du poids, Maj + clic (ou clic droit) pour en retirer. Au clavier : flèches, puis + ou −.</p>
         <div className="seg">{Object.keys(JOINT).map((k) => <button key={k} onClick={() => setM(JOINT[k]())}>{k}</button>)}</div>
         <Readout>
           I(X ; Y) = <b>{fr(I, 3)}</b> {unit}<br />

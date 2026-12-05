@@ -279,3 +279,8 @@ dialog.zoom p { margin: 0; padding: .7rem 1rem; color: #1b2340; font-size: .9rem
 .challenges li.ok .mark { background: var(--aqua); border-color: var(--aqua); color: #fff; font-weight: 700; }
 .challenges li.ok > span:last-child { color: var(--ink-2); }
 .challenge-toast { margin: .6rem 0 0; padding: .45rem .7rem; border-radius: var(--radius-s); background: color-mix(in srgb, var(--aqua) 16%, var(--paper)); border: 1px solid color-mix(in srgb, var(--aqua) 50%, var(--rule)); font-size: .92rem; }
+.share-state { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; margin: .8rem 0 0; }
+.kbd-alt { border-top: 1px solid var(--rule); padding-top: .5rem; }
+.kbd-alt summary { cursor: pointer; color: var(--ink-2); font-size: .9rem; }
+.kbd-alt[open] { display: grid; gap: .6rem; }
+canvas:focus-visible, .lab-stage:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }

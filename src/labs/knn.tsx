@@ -19,6 +19,7 @@ export default function KNN() {
   const [seed, setSeed] = useState(2);
   const [extra, setExtra] = useState<Pt[]>([]);
   const [brush, setBrush] = useState(0);
+  const [kx, setKx] = useState(0), [ky, setKy] = useState(0);
   const [probe, setProbe] = useState<[number, number] | null>([0.1, 0.1]);
   const pts = useMemo(() => [...blobs(seed, noise), ...extra], [seed, noise, extra]);
   const dist = (ax: number, ay: number, bx: number, by: number) => (metric === 'l2' ? Math.hypot(ax - bx, ay - by) : metric === 'l1' ? Math.abs(ax - bx) + Math.abs(ay - by) : Math.max(Math.abs(ax - bx), Math.abs(ay - by)));
@@ -64,6 +65,12 @@ export default function KNN() {
         <Seg label="Distance" value={metric} options={[['l2', 'euclidienne'], ['l1', 'Manhattan'], ['linf', 'max']]} onChange={setMetric} />
         <Slider label="Dispersion des nuages" value={noise} min={0.15} max={1.2} onChange={setNoise} />
         <Seg label="Le clic…" value={String(brush) as '0' | '1' | '2'} options={[['2', 'place la sonde'], ['0', 'ajoute un bleu'], ['1', 'ajoute un orange']]} onChange={(v) => setBrush(Number(v))} />
+        <details className="kbd-alt">
+          <summary>Placer au clavier</summary>
+          <Slider label="x" value={kx} min={-4} max={4} step={0.05} onChange={setKx} />
+          <Slider label="y" value={ky} min={-2.6} max={2.6} step={0.05} onChange={setKy} />
+          <Btn onClick={() => { if (brush === 2) setProbe([kx, ky]); else setExtra((a) => [...a, { x: kx, y: ky, c: brush }]); }}>{brush === 2 ? 'Placer la sonde ici' : 'Ajouter le point ici'}</Btn>
+        </details>
         <div style={{ display: 'flex', gap: 6 }}><Btn onClick={() => setSeed((s) => s + 1)}>Nouveaux points</Btn><Btn onClick={() => setExtra([])}>Retirer mes points</Btn></div>
         <Legend items={[[pal.blue, 'classe 0'], [pal.orange, 'classe 1']]} />
         <Readout>

@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import LabHost from '../../labs/LabHost.tsx';
 import { Predict, Observe } from '../../components/LabNotes.tsx';
 import Challenges from '../../components/Challenges.tsx';
+import ShareState from '../../components/ShareState.tsx';
 import { labs, labBySlug, THEMES } from '../../labs/registry';
 import { byKey, chapterUrl, url, exerciseById, EX_TYPES } from '../../lib/data';
 import { LAB_EXERCISES } from '../../labs/exercises';
@@ -30,6 +31,7 @@ const exs = (LAB_EXERCISES[lab.slug] ?? []).map((id) => exerciseById.get(id)).fi
         <div class="lab-loading" slot="fallback">Chargement du lab…</div>
       </LabHost>
     </div>
+    <ShareState client:idle />
     <div class="lab-text">
       <div>
         {lab.challenges && lab.challenges.length > 0 && <Challenges client:load slug={lab.slug} items={lab.challenges} />}

@@ -61,6 +61,8 @@ export default function Attention() {
       </Stage>
       <Controls>
         <div className="ctl"><span className="lbl">Token qui pose la requête</span><div className="seg">{TOKENS.map((t, i) => <button key={i} aria-pressed={qi === i} onClick={() => setQi(i)}>{t}</button>)}</div></div>
+        <Slider label="Requête q, 1re coordonnée" value={q[0]} min={-2.2} max={2.2} step={0.05} onChange={(v) => setQ([v, q[1]])} />
+        <Slider label="Requête q, 2e coordonnée" value={q[1]} min={-2.2} max={2.2} step={0.05} onChange={(v) => setQ([q[0], v])} />
         <Slider label="Netteté (échelle des scores)" value={scale} min={0.1} max={6} onChange={setScale} />
         <Check label="Masque causal (pas de regard vers le futur)" checked={causal} onChange={setCausal} />
         <Check label="Afficher toute la matrice" checked={showAll} onChange={setShowAll} />

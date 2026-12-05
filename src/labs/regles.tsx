@@ -126,11 +126,13 @@ function Expert({ d }: { d: Data }) {
               <b>{fmtV(feat(r), r.s)} {UNIT[feat(r)]}</b> →
               <select className="inline" value={r.sp} onChange={(e) => setRule(i, { sp: +e.target.value })} aria-label="espèce">{spOpts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
             </div>
+            <Slider label={`seuil de la règle ${i + 1}`} value={r.s} min={RANGE[feat(r)][0]} max={RANGE[feat(r)][1]} step={feat(r) === 3 ? 25 : 0.5} onChange={(v) => setRule(i, { s: v })} format={(v) => `${fmtV(feat(r), v)} ${UNIT[feat(r)]}`} />
+
           </div>
         ))}
         <Select label="Sinon" value={String(other)} onChange={(v) => setOther(+v)} options={spOpts} />
         <Legend items={[[pal.orange, 'Adélie'], [pal.violet, 'Chinstrap'], [pal.aqua, 'Gentoo'], [pal.bad, 'erreur (entraînement)']]} />
-        <p className="small muted" style={{ margin: 0 }}>Fais glisser une ligne de seuil sur le graphique, ou change la mesure, le sens et l'espèce de chaque règle.</p>
+        <p className="small muted" style={{ margin: 0 }}>Fais glisser une ligne de seuil sur le graphique (ou son curseur), ou change la mesure, le sens et l'espèce de chaque règle.</p>
         <Readout>
           Entraînement ({split.tr.length} manchots) : <b>{fr(100 * trAcc, 1)} %</b> de bonnes réponses<br />
           {tested === null ? 'Le jeu de test (100 manchots) reste caché : règle tes seuils sur l\'entraînement seul.' : <>Test : <b>{fr(100 * tested, 1)} %</b>. Ce score ne vaut que si tes règles étaient fixées avant de le regarder.</>}

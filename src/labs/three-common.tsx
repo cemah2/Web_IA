@@ -24,8 +24,8 @@ export function NoWebGL({ transparent = false }: { transparent?: boolean }) {
   );
 }
 
-export function Scene({ children, camera = [4.2, 3.4, 4.6], target = [0, 0, 0], fov = 42, pal, controls = true, onPointerMissed, frameloop = 'always', autoRotate = false, zUp = true, transparent = false, zoom = true }: {
-  children: ReactNode; camera?: [number, number, number]; target?: [number, number, number]; fov?: number; pal: Palette;
+export function Scene({ children, camera = [4.2, 3.4, 4.6], target = [0, 0, 0], fov = 42, pal, controls = true, onPointerMissed, frameloop = 'always', autoRotate = false, zUp = true, transparent = false, zoom = true, label = 'Scène 3D interactive : glisser pour tourner, molette pour zoomer.' }: {
+  label?: string; children: ReactNode; camera?: [number, number, number]; target?: [number, number, number]; fov?: number; pal: Palette;
   controls?: boolean; onPointerMissed?: () => void; frameloop?: 'always' | 'demand'; autoRotate?: boolean; zUp?: boolean; transparent?: boolean; zoom?: boolean;
 }) {
   const [ok] = useState(hasWebGL);
@@ -37,6 +37,8 @@ export function Scene({ children, camera = [4.2, 3.4, 4.6], target = [0, 0, 0], 
       camera={{ position: camera, fov, near: 0.05, far: 200, up: zUp ? [0, 0, 1] : [0, 1, 0] }}
       gl={{ antialias: true, preserveDrawingBuffer: false, alpha: transparent }}
       onPointerMissed={onPointerMissed}
+      role="img"
+      aria-label={label}
       style={{ position: 'absolute', inset: 0 }}
     >
       {!transparent && <color attach="background" args={[pal.stage]} />}
